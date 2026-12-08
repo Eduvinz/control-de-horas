@@ -254,12 +254,27 @@
                     <Grid>
                         <!-- REGISTRO -->
                         <DockPanel x:Name="ViewLog">
-                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                                <TextBlock Text="{l:T 'Agregar horas pasadas'}" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBox x:Name="MTask" Width="190" ToolTip="{l:T 'Tarea'}"/>
-                                <TextBox x:Name="MDate" Width="94" Margin="6,0" ToolTip="{l:T 'Fecha AAAA-MM-DD'}"/>
-                                <TextBox x:Name="MDur" Width="60" ToolTip="{l:T 'Duración: 1:30, 1.5 o 90m'}"/>
-                                <Button Content="{l:T 'Agregar'}" Background="#2F4F9E" Margin="6,0,0,0" Click="AddManual_Click"/>
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <TextBlock Text="{l:T 'Agregar horas pasadas'}" FontWeight="SemiBold" Margin="0,0,0,1"/>
+                                <TextBlock Text="{l:T 'Para trabajo que hiciste antes y no medimos con el contador.'}" Foreground="{StaticResource Faint}" FontSize="11" Margin="0,0,0,6"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel Width="250">
+                                        <TextBlock Style="{StaticResource ChipLbl}" Text="{l:T 'TAREA (QUÉ HICISTE)'}" Margin="2,0,0,2"/>
+                                        <Grid Margin="0,0,6,0">
+                                            <TextBox x:Name="MTask" Padding="6,4,30,4" ToolTip="{l:T 'Escribe una tarea nueva o elige una de la lista'}"/>
+                                            <Button Style="{StaticResource Ico}" Content="&#xE70D;" HorizontalAlignment="Right" Margin="0,0,2,0" Height="24" ToolTip="{l:T 'Elegir una tarea existente'}" Click="MTaskPick_Click"/>
+                                        </Grid>
+                                    </StackPanel>
+                                    <StackPanel Width="140">
+                                        <TextBlock Style="{StaticResource ChipLbl}" Text="{l:T 'DÍA (AAAA-MM-DD)'}" Margin="2,0,0,2"/>
+                                        <TextBox x:Name="MDate" Margin="0,0,6,0" ToolTip="{l:T 'Fecha AAAA-MM-DD'}"/>
+                                    </StackPanel>
+                                    <StackPanel Width="150">
+                                        <TextBlock Style="{StaticResource ChipLbl}" Text="{l:T 'CUÁNTO (1:30 · 1.5 · 90m)'}" Margin="2,0,0,2"/>
+                                        <TextBox x:Name="MDur" Margin="0,0,6,0" ToolTip="{l:T 'Duración: 1:30, 1.5 o 90m'}"/>
+                                    </StackPanel>
+                                    <Button Content="{l:T 'Agregar'}" Background="#2F4F9E" Margin="2,15,0,0" Click="AddManual_Click"/>
+                                </StackPanel>
                             </StackPanel>
                             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
                                 <Button Content="{l:T 'Eliminar seleccionada'}" Click="DelEntry_Click"/>
@@ -268,7 +283,11 @@
                             <DataGrid x:Name="LogGrid" IsReadOnly="False" CellEditEnding="LogGrid_CellEditEnding">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="{l:T 'FECHA'}" Binding="{Binding Date}" IsReadOnly="True" Width="95"/>
-                                    <DataGridTextColumn Header="{l:T 'TAREA'}" Binding="{Binding Task}" Width="*"/>
+                                    <DataGridTextColumn Header="{l:T 'TAREA'}" Binding="{Binding Task}" Width="*">
+                                        <DataGridTextColumn.EditingElementStyle>
+                                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="BorderThickness" Value="0"/></Style>
+                                        </DataGridTextColumn.EditingElementStyle>
+                                    </DataGridTextColumn>
                                     <DataGridTextColumn Header="{l:T 'INICIO'}" Binding="{Binding Time}" IsReadOnly="True" Width="70"/>
                                     <DataGridTextColumn Header="{l:T 'DURACIÓN'}" Binding="{Binding Dur}" IsReadOnly="True" Width="90"/>
                                     <DataGridTextColumn Header="{l:T 'GANADO'}" Binding="{Binding Money}" IsReadOnly="True" Width="110"/>

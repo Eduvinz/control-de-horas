@@ -337,7 +337,11 @@ public partial class MainWindow : Window
         StatTot.Text = Fmt.Hm(tot); StatTotM.Text = Fmt.Money(mTot, cur);
     }
 
-    void Recent_Click(object s, RoutedEventArgs e)
+    void MTaskPick_Click(object s, RoutedEventArgs e) => ShowTaskMenu((FrameworkElement)s, n => MTask.Text = n);
+
+    void Recent_Click(object s, RoutedEventArgs e) => ShowTaskMenu(BtnRecent, n => TaskBox.Text = n);
+
+    void ShowTaskMenu(FrameworkElement target, Action<string> pick)
     {
         var names = S.Todos.Where(t => !t.Done).Select(t => t.Text)
             .Concat(S.Entries.OrderByDescending(x => x.Start).Select(x => x.Task))
@@ -347,10 +351,10 @@ public partial class MainWindow : Window
         foreach (var n in names)
         {
             var name = n; var mi = new MenuItem { Header = name };
-            mi.Click += (a, b) => TaskBox.Text = name;
+            mi.Click += (a, b) => pick(name);
             menu.Items.Add(mi);
         }
-        menu.PlacementTarget = BtnRecent; menu.IsOpen = true;
+        menu.PlacementTarget = target; menu.IsOpen = true;
     }
 
     // ---------- pestañas ----------
@@ -382,6 +386,7 @@ public partial class MainWindow : Window
         if (!Fmt.Duration(MDur.Text, out double sec))
         { MessageBox.Show(Lang.T("Duración inválida. Usa 1:30, 1.5 o 90m.")); return; }
         var name = MTask.Text.Trim();
+        if (name.Length > 0 && !S.Todos.Any(x => string.Equals(x.Text, name, StringComparison.OrdinalIgnoreCase))) S.Todos.Add(new Todo { Text = name });
         S.Entries.Add(new Entry { Task = name.Length == 0 ? Lang.T("(sin tarea)") : name, Start = d.AddHours(12), Seconds = sec, Rate = S.Rate, Currency = S.Currency, Manual = true });
         MDur.Text = ""; Save(); UpdateUi(); RefreshAll();
     }
