@@ -104,6 +104,8 @@ public sealed class Lang : INotifyPropertyChanged
         ["Week"] = "Semana",
         ["Month"] = "Mes",
         ["All"] = "Todo",
+        ["WHAT WAS DONE"] = "QUÉ SE HIZO", ["SESSIONS"] = "SESIONES", ["REFERENCE LINKS"] = "LINKS DE REFERENCIA", ["No description written."] = "Sin descripción escrita.",
+        ["Duration"] = "Duración", ["Amount"] = "Monto",
         ["INVOICE"] = "FACTURA", ["WORK REPORT"] = "INFORME DE TRABAJO", ["Description"] = "Descripción", ["Rate"] = "Tarifa", ["Amount"] = "Monto", ["Total"] = "Total",
         ["Days"] = "Días", ["Total hours"] = "Total de horas", ["Invoice no."] = "Factura n.º", ["Period"] = "Período", ["FROM"] = "DE", ["BILL TO"] = "FACTURAR A",
         ["Work done"] = "Trabajo realizado", ["Invoice / full report"] = "Factura / informe completo", ["Include prices (invoice)"] = "Incluir precios (factura)",

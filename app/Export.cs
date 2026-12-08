@@ -196,6 +196,27 @@ public static class Export
             y -= 14;
         }
 
+        // shaded title band for a task block
+        public void Band(string left, string right)
+        {
+            Need(30);
+            double h = 22;
+            cur.Append($"0.90 0.92 0.95 rg {N(M)} {N(y - h)} {N(ContentWidth)} {N(h)} re f\n");
+            cur.Append($"0.12 0.16 0.22 rg {N(M)} {N(y - h)} 3 {N(h)} re f\n");
+            double b = y - 15;
+            double saveY = y; y = b;
+            Text(left, M + 10, 11.5, true, "0.07 0.09 0.12");
+            if (!string.IsNullOrEmpty(right)) Text(right, W - M - 8 - right.Length * 9 * 0.52, 9, false, "0.35 0.38 0.43");
+            y = saveY - h - 5;
+        }
+
+        public void Rule()
+        {
+            y -= 6;
+            cur.Append($"0.78 0.80 0.83 RG 0.5 w {N(M)} {N(y)} m {N(M + ContentWidth)} {N(y)} l S\n");
+            y -= 10;
+        }
+
         public int AddImage(byte[] jpg, int w, int h) { images.Add((jpg, w, h)); return images.Count - 1; }
 
         public void ImageGrid(List<int> ids)

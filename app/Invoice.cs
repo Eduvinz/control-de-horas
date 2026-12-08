@@ -25,6 +25,7 @@ public class WorkItem
     public string Title = "", Days = "", Hours = "", Amount = "", Notes = "";
     public List<string> Links = new();
     public List<string> Photos = new();
+    public List<string[]> Sessions = new();   // date, start, duration, amount
 }
 
 public class InvoiceData
@@ -67,6 +68,7 @@ public static class Invoice
             d.Work.Add(new WorkItem
             {
                 Title = g.Key, Days = days, Hours = Fmt.Hm(sec), Amount = Fmt.Money(mon, cur),
+                Sessions = g.OrderBy(x => x.Start).Select(x => new[] { x.Date, x.Manual ? Lang.T("manual") : x.Start.ToString("HH:mm"), Fmt.Hm(x.Seconds), Fmt.Money(x.Seconds / 3600 * x.Rate, cur) }).ToList(),
                 Notes = o.Notes ? (todo?.Notes ?? "").Trim() : "",
                 Links = o.Notes ? (todo?.Links.Where(l => !string.IsNullOrWhiteSpace(l)).ToList() ?? new List<string>()) : new List<string>(),
                 Photos = o.Photos ? (todo?.Photos.Where(File.Exists).ToList() ?? new List<string>()) : new List<string>()
@@ -129,18 +131,38 @@ public static class Invoice
         if (d.Opt.Note.Trim().Length > 0) { p.Down(8); p.Paragraph(d.Opt.Note.Trim(), 9.5, false, "0.3 0.33 0.38", 6); }
 
         p.Down(8);
-        p.Heading(Lang.T("Work done"), 15, "0.18 0.31 0.62", 8);
+        p.Heading(Lang.T("Work done"), 15, "0.07 0.09 0.12", 8);
+        int n = 0;
         foreach (var w in d.Work)
         {
-            p.Need(60);
-            p.Paragraph(w.Title, 11.5, true, "0.12 0.16 0.22", 1);
-            p.Paragraph(w.Days + "   ·   " + w.Hours + (d.Opt.Prices ? "   ·   " + w.Amount : ""), 8.5, false, "0.5 0.52 0.56", 3);
-            if (w.Notes.Length > 0) p.Paragraph(w.Notes, 9.5, false, "0.15 0.18 0.22", 3);
-            if (w.Links.Count > 0) p.Paragraph(Lang.T("Links") + ": " + string.Join("   ", w.Links), 8.5, false, "0.18 0.31 0.62", 3);
+            n++;
+            p.Need(90);
+            p.Band(n + ". " + w.Title, w.Hours + (d.Opt.Prices ? "   ·   " + w.Amount : ""));
+            p.Paragraph(w.Days, 8.5, false, "0.5 0.52 0.56", 5);
+            p.Paragraph(Lang.T("WHAT WAS DONE"), 7.5, true, "0.42 0.45 0.5", 1);
+            p.Paragraph(w.Notes.Length > 0 ? w.Notes : Lang.T("No description written."), 10, false, w.Notes.Length > 0 ? "0.1 0.12 0.16" : "0.55 0.57 0.6", 6);
+            if (w.Sessions.Count > 0)
+            {
+                p.Paragraph(Lang.T("SESSIONS"), 7.5, true, "0.42 0.45 0.5", 2);
+                p.Table(d.Opt.Prices ? new[] { Lang.T("Date"), Lang.T("Start time"), Lang.T("Duration"), Lang.T("Amount") } : new[] { Lang.T("Date"), Lang.T("Start time"), Lang.T("Duration") },
+                    d.Opt.Prices ? new[] { 2.0, 1.5, 1.5, 2.0 } : new[] { 2.0, 1.5, 1.5 },
+                    w.Sessions.Select(x => d.Opt.Prices ? x : x.Take(3).ToArray()).ToList());
+                p.Down(-6);
+            }
+            if (w.Links.Count > 0)
+            {
+                p.Paragraph(Lang.T("REFERENCE LINKS"), 7.5, true, "0.42 0.45 0.5", 1);
+                foreach (var l in w.Links) p.Paragraph(l, 9, false, "0.2 0.22 0.27", 1);
+                p.Down(5);
+            }
             var ids = new List<int>();
             foreach (var ph in w.Photos) { var j = Jpeg(ph); if (j != null) ids.Add(p.AddImage(j.Value.Data, j.Value.W, j.Value.H)); }
-            if (ids.Count > 0) p.ImageGrid(ids);
-            p.Down(8);
+            if (ids.Count > 0)
+            {
+                p.Paragraph(Lang.T("PHOTOS"), 7.5, true, "0.42 0.45 0.5", 3);
+                p.ImageGrid(ids);
+            }
+            p.Rule();
         }
         p.Save(path);
     }
@@ -199,14 +221,39 @@ public static class Invoice
         sb.Append($"<w:p><w:pPr><w:spacing w:before=\"120\" w:after=\"120\"/><w:jc w:val=\"right\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"26\"/></w:rPr><w:t xml:space=\"preserve\">{X(totalLine)}</w:t></w:r></w:p>");
         if (d.Opt.Note.Trim().Length > 0) sb.Append(Para(d.Opt.Note.Trim(), 19, false, "4B5563", 120));
 
-        sb.Append(Para(Lang.T("Work done"), 30, true, "2F4F9E", 100));
-        int picId = 1;
+        sb.Append(Para(Lang.T("Work done"), 30, true, "111827", 100));
+        int picId = 1, num = 0;
+        string Label(string t) => Para(t, 15, true, "6B7280", 20);
         foreach (var w in d.Work)
         {
-            sb.Append(Para(w.Title, 23, true, "1F2937", 20));
-            sb.Append(Para(w.Days + "   ·   " + w.Hours + (d.Opt.Prices ? "   ·   " + w.Amount : ""), 17, false, "6B7280", 40));
+            num++;
+            // shaded title band
+            var titleTxt = num + ". " + w.Title;
+            var metaTxt = w.Hours + (d.Opt.Prices ? "   ·   " + w.Amount : "");
+            sb.Append(TblStart(new[] { total }, false));
+            sb.Append($"<w:tr><w:tc><w:tcPr><w:tcW w:w=\"{total}\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"E5E8EE\"/><w:tcBorders><w:left w:val=\"single\" w:sz=\"24\" w:space=\"0\" w:color=\"1F2937\"/></w:tcBorders></w:tcPr>");
+            sb.Append($"<w:p><w:pPr><w:spacing w:before=\"40\" w:after=\"0\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"25\"/></w:rPr><w:t xml:space=\"preserve\">{X(titleTxt)}</w:t></w:r></w:p>");
+            sb.Append($"<w:p><w:pPr><w:spacing w:after=\"40\"/></w:pPr><w:r><w:rPr><w:color w:val=\"4B5563\"/><w:sz w:val=\"18\"/></w:rPr><w:t xml:space=\"preserve\">{X(metaTxt)}</w:t></w:r></w:p></w:tc></w:tr></w:tbl>");
+            sb.Append(Para(w.Days, 17, false, "6B7280", 60));
+            sb.Append(Label(Lang.T("WHAT WAS DONE")));
             if (w.Notes.Length > 0) foreach (var line in w.Notes.Replace("\r", "").Split('\n')) sb.Append(Para(line, 19, false, "1F2937", 20));
-            if (w.Links.Count > 0) sb.Append(Para(Lang.T("Links") + ": " + string.Join("   ", w.Links), 17, false, "2F4F9E", 40));
+            else sb.Append(Para(Lang.T("No description written."), 19, false, "9CA3AF", 20));
+            if (w.Sessions.Count > 0)
+            {
+                sb.Append(Label(Lang.T("SESSIONS")));
+                var hdr = d.Opt.Prices ? new[] { Lang.T("Date"), Lang.T("Start time"), Lang.T("Duration"), Lang.T("Amount") } : new[] { Lang.T("Date"), Lang.T("Start time"), Lang.T("Duration") };
+                var sw = hdr.Select(_ => total / hdr.Length).ToArray();
+                sb.Append(TblStart(sw, true));
+                sb.Append("<w:tr>" + string.Concat(hdr.Select((h, i) => Cell(h, sw[i], true))) + "</w:tr>");
+                foreach (var r in w.Sessions) sb.Append("<w:tr>" + string.Concat(sw.Select((x, i) => Cell(r[i], x, false))) + "</w:tr>");
+                sb.Append("</w:tbl>");
+                sb.Append(Para("", 8, false, "000000", 40));
+            }
+            if (w.Links.Count > 0)
+            {
+                sb.Append(Label(Lang.T("REFERENCE LINKS")));
+                foreach (var l in w.Links) sb.Append(Para(l, 17, false, "374151", 20));
+            }
             var run = new StringBuilder();
             foreach (var ph in w.Photos)
             {
@@ -218,8 +265,8 @@ public static class Invoice
                 run.Append($"<w:r><w:drawing><wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"90000\"><wp:extent cx=\"{cx}\" cy=\"{cy}\"/><wp:docPr id=\"{picId}\" name=\"Picture {picId}\"/><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/picture\"><pic:pic><pic:nvPicPr><pic:cNvPr id=\"{picId}\" name=\"image{picId}.jpg\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=\"rIdImg{picId}\"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{cx}\" cy=\"{cy}\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r><w:r><w:t xml:space=\"preserve\"> </w:t></w:r>");
                 picId++;
             }
-            if (run.Length > 0) sb.Append($"<w:p><w:pPr><w:spacing w:after=\"160\"/></w:pPr>{run}</w:p>");
-            else sb.Append(Para("", 8, false, "000000", 100));
+            if (run.Length > 0) { sb.Append(Label(Lang.T("PHOTOS"))); sb.Append($"<w:p><w:pPr><w:spacing w:after=\"120\"/></w:pPr>{run}</w:p>"); }
+            sb.Append($"<w:p><w:pPr><w:pBdr><w:bottom w:val=\"single\" w:sz=\"4\" w:space=\"1\" w:color=\"C8CCD4\"/></w:pBdr><w:spacing w:after=\"200\"/></w:pPr></w:p>");
         }
         sb.Append("<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"720\" w:right=\"720\" w:bottom=\"720\" w:left=\"720\" w:header=\"400\" w:footer=\"400\" w:gutter=\"0\"/></w:sectPr></w:body></w:document>");
 
@@ -289,27 +336,68 @@ public static class Invoice
         fd.Blocks.Add(tot);
         if (d.Opt.Note.Trim().Length > 0) fd.Blocks.Add(P(d.Opt.Note.Trim(), 12, false, dim, 14));
 
-        var wh = P(Lang.T("Work done"), 20, true, blue, 8); wh.Margin = new Thickness(0, 16, 0, 8); fd.Blocks.Add(wh);
+        var wh = P(Lang.T("Work done"), 22, true, dark, 8); wh.Margin = new Thickness(0, 18, 0, 10); fd.Blocks.Add(wh);
+        var border = new SolidColorBrush(Color.FromRgb(0xB8, 0xBD, 0xC7)); var band = new SolidColorBrush(Color.FromRgb(0xE5, 0xE8, 0xEE));
+        var label = new SolidColorBrush(Color.FromRgb(0x6B, 0x72, 0x80));
+        Paragraph Lbl(string t) => new Paragraph(new Run(t) { FontSize = 10, FontWeight = FontWeights.Bold, Foreground = label }) { Margin = new Thickness(12, 10, 12, 3) };
+        Paragraph Txt(string t, double size, Brush fg) => new Paragraph(new Run(t) { FontSize = size, Foreground = fg }) { Margin = new Thickness(12, 0, 12, 2) };
+        int num = 0;
         foreach (var w in d.Work)
         {
-            var title = P(w.Title, 15, true, dark, 1); title.KeepWithNext = true; fd.Blocks.Add(title);
-            fd.Blocks.Add(P(w.Days + "   ·   " + w.Hours + (d.Opt.Prices ? "   ·   " + w.Amount : ""), 11, false, dim, 4));
-            if (w.Notes.Length > 0) fd.Blocks.Add(P(w.Notes, 12.5, false, Brushes.Black, 4));
-            if (w.Links.Count > 0) fd.Blocks.Add(P(Lang.T("Links") + ": " + string.Join("   ", w.Links), 11, false, blue, 4));
+            num++;
+            var sec = new Section { Margin = new Thickness(0, 0, 0, 18), BorderBrush = border, BorderThickness = new Thickness(1) };
+            var head = new Paragraph { Background = band, Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0), BorderBrush = dark, BorderThickness = new Thickness(4, 0, 0, 0), KeepWithNext = true };
+            head.Inlines.Add(new Run(num + ". " + w.Title) { FontSize = 16, FontWeight = FontWeights.Bold, Foreground = dark });
+            head.Inlines.Add(new Run("     " + w.Hours + (d.Opt.Prices ? "   ·   " + w.Amount : "")) { FontSize = 12, Foreground = dim });
+            sec.Blocks.Add(head);
+            var days = Txt(w.Days, 11, dim); days.Margin = new Thickness(12, 6, 12, 0); sec.Blocks.Add(days);
+
+            sec.Blocks.Add(Lbl(Lang.T("WHAT WAS DONE")));
+            sec.Blocks.Add(w.Notes.Length > 0 ? Txt(w.Notes, 13, Brushes.Black) : Txt(Lang.T("No description written."), 12, new SolidColorBrush(Color.FromRgb(0x9C, 0xA3, 0xAF))));
+
+            if (w.Sessions.Count > 0)
+            {
+                sec.Blocks.Add(Lbl(Lang.T("SESSIONS")));
+                var hdr = d.Opt.Prices ? new[] { Lang.T("Date"), Lang.T("Start time"), Lang.T("Duration"), Lang.T("Amount") } : new[] { Lang.T("Date"), Lang.T("Start time"), Lang.T("Duration") };
+                var st = new Table { CellSpacing = 0, Margin = new Thickness(12, 0, 12, 4) };
+                foreach (var _ in hdr) st.Columns.Add(new TableColumn());
+                var grp = new TableRowGroup(); st.RowGroups.Add(grp);
+                TableRow SRow(string[] cells, bool h)
+                {
+                    var row = new TableRow { Background = h ? new SolidColorBrush(Color.FromRgb(0xF1, 0xF3, 0xF7)) : null };
+                    for (int i = 0; i < hdr.Length; i++)
+                        row.Cells.Add(new TableCell(new Paragraph(new Run(cells[i]) { FontSize = 11.5, FontWeight = h ? FontWeights.SemiBold : FontWeights.Normal }) { Margin = new Thickness(0) })
+                        { Padding = new Thickness(6, 3, 6, 3), BorderBrush = new SolidColorBrush(Color.FromRgb(0xE0, 0xE3, 0xE8)), BorderThickness = new Thickness(0, 0, 0, 1) });
+                    return row;
+                }
+                grp.Rows.Add(SRow(hdr, true));
+                foreach (var r in w.Sessions) grp.Rows.Add(SRow(r, false));
+                sec.Blocks.Add(st);
+            }
+
+            if (w.Links.Count > 0)
+            {
+                sec.Blocks.Add(Lbl(Lang.T("REFERENCE LINKS")));
+                foreach (var l in w.Links) sec.Blocks.Add(Txt(l, 11.5, new SolidColorBrush(Color.FromRgb(0x37, 0x41, 0x51))));
+            }
+
             if (w.Photos.Count > 0)
             {
-                var para = new Paragraph { Margin = new Thickness(0, 4, 0, 12) };
+                sec.Blocks.Add(Lbl(Lang.T("PHOTOS")));
+                var para = new Paragraph { Margin = new Thickness(12, 2, 12, 12) };
                 foreach (var ph in w.Photos)
                 {
                     try
                     {
                         var bi = new BitmapImage(); bi.BeginInit(); bi.CacheOption = BitmapCacheOption.OnLoad; bi.DecodePixelWidth = 700; bi.UriSource = new Uri(ph); bi.EndInit();
-                        para.Inlines.Add(new InlineUIContainer(new Image { Source = bi, Width = 330, Margin = new Thickness(0, 0, 10, 8), Stretch = Stretch.Uniform }));
+                        para.Inlines.Add(new InlineUIContainer(new Border { BorderBrush = border, BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 10, 8), Child = new Image { Source = bi, Width = 320, Stretch = Stretch.Uniform } }));
                     }
                     catch { }
                 }
-                fd.Blocks.Add(para);
+                sec.Blocks.Add(para);
             }
+            else sec.Blocks.Add(new Paragraph { Margin = new Thickness(0, 0, 0, 6) });
+            fd.Blocks.Add(sec);
         }
         return fd;
     }
