@@ -46,6 +46,7 @@ public partial class MainWindow : Window
 
         tick.Tick += (s, e) => UpdateUi();
         tick.Start();
+        InitTray();
         UpdateUi();
         Closing += (s, e) => { S.CurrentTask = TaskBox.Text; Save(); };
     }
@@ -167,7 +168,48 @@ public partial class MainWindow : Window
         e.Handled = true; Save();
     }
 
-    void Min_Click(object s, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    // ---------- icono de la bandeja ----------
+    System.Windows.Forms.NotifyIcon tray;
+    string lastTip = "";
+    bool trayHintShown;
+
+    void InitTray()
+    {
+        tray = new System.Windows.Forms.NotifyIcon
+        {
+            Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath),
+            Text = "Control de Horas",
+            Visible = true
+        };
+        tray.MouseClick += (s, e) => { if (e.Button == System.Windows.Forms.MouseButtons.Left) ToggleVisible(); };
+        var menu = new System.Windows.Forms.ContextMenuStrip();
+        menu.Items.Add("Mostrar / ocultar", null, (s, e) => ToggleVisible());
+        menu.Items.Add("Iniciar / Pausa", null, (s, e) => Start_Click(this, new RoutedEventArgs()));
+        menu.Items.Add("Detener y guardar", null, (s, e) => Stop_Click(this, new RoutedEventArgs()));
+        menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+        menu.Items.Add("Salir", null, (s, e) => Close());
+        tray.ContextMenuStrip = menu;
+        Closed += (s, e) => { tray.Visible = false; tray.Dispose(); };
+    }
+
+    public void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Reposition();
+        Activate();
+    }
+
+    void ToggleVisible()
+    {
+        if (IsVisible && WindowState != WindowState.Minimized) Hide(); else ShowFromTray();
+    }
+
+    void Min_Click(object s, RoutedEventArgs e)
+    {
+        Hide();   // se guarda en el icono de la bandeja; las ventanas de notas siguen abiertas
+        if (!trayHintShown) { trayHintShown = true; tray.ShowBalloonTip(2500, "Control de Horas", "Sigue corriendo aquí abajo. Clic en el icono para mostrarlo.", System.Windows.Forms.ToolTipIcon.Info); }
+    }
     void Close_Click(object s, RoutedEventArgs e) => Close();
 
     void Expand_Click(object s, RoutedEventArgs e)
@@ -265,6 +307,8 @@ public partial class MainWindow : Window
             if (x.Start.Date >= weekStart) { sem += x.Seconds; mSem += x.Seconds / 3600 * x.Rate; }
             if (x.Start.Date == today) { hoy += x.Seconds; mHoy += x.Seconds / 3600 * x.Rate; }
         }
+        string tip = $"{Fmt.Clock(el)} · " + (S.State == "Running" ? "trabajando" : S.State == "Paused" ? "en pausa" : "detenido");
+        if (tray != null && tip != lastTip) { lastTip = tip; tray.Text = tip; }
         StatHoy.Text = Fmt.Hm(hoy); StatHoyM.Text = Fmt.Money(mHoy, cur);
         StatSem.Text = Fmt.Hm(sem); StatSemM.Text = Fmt.Money(mSem, cur);
         StatTot.Text = Fmt.Hm(tot); StatTotM.Text = Fmt.Money(mTot, cur);
@@ -359,7 +403,7 @@ public partial class MainWindow : Window
     void TodoDetail_Click(object s, RoutedEventArgs e)
     {
         var t = TodoOf(s);
-        var w = new DetailWindow(t, photoDir, Save) { Owner = this };
+        var w = new DetailWindow(t, photoDir, Save) { Topmost = S.Pinned };   // sin Owner: no se oculta ni minimiza con la barra
         w.Closed += (a, b) => RefreshTodos();
         w.Show();
     }

@@ -8,8 +8,18 @@ public partial class App : Application
     Mutex mutex;
     void App_Startup(object sender, StartupEventArgs e)
     {
-        mutex = new Mutex(true, "ControlDeHoras_SingleInstance" + (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("CONTROL_DE_HORAS_DATA")) ? "" : "_alt"), out bool nuevo);
-        if (!nuevo) { Shutdown(); return; }
-        new MainWindow().Show();
+        string suffix = string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("CONTROL_DE_HORAS_DATA")) ? "" : "_alt";
+        mutex = new Mutex(true, "ControlDeHoras_SingleInstance" + suffix, out bool nuevo);
+        var showEv = new EventWaitHandle(false, EventResetMode.AutoReset, "ControlDeHoras_Show" + suffix);
+        if (!nuevo) { showEv.Set(); Shutdown(); return; }   // la app ya corre: la trae al frente
+        var win = new MainWindow();
+        win.Show();
+        new Thread(() =>
+        {
+            while (showEv.WaitOne())
+            {
+                try { Dispatcher.Invoke(() => win.ShowFromTray()); } catch { return; }
+            }
+        }) { IsBackground = true }.Start();
     }
 }

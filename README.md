@@ -15,7 +15,7 @@ A small, good-looking **work time tracker for Windows**: a compact always-on-top
 - **Time log**: browse current and past sessions, rename tasks, delete entries, and **add past hours** by date and duration (`1:30`, `1.5` or `90m`).
 - **Task list** with checkboxes, tracked time per task, a **link**, written **notes / report** and **photos** per task (add files or paste an image from the clipboard).
 - **Reports** by date range (Today / Week / Month / All): totals, hours and money **per task** and **per day**, with **CSV export** for Excel.
-- **Small bar**: dock it to the **top or bottom** of the screen, pin it above other windows, make the counter bigger or smaller (`A−` / `A+`), zoom the whole UI with `Ctrl + mouse wheel`, minimize to the taskbar.
+- **Small bar**: dock it to the **top or bottom** of the screen, pin it above other windows, make the counter bigger or smaller (`A−` / `A+`), zoom the whole UI with `Ctrl + mouse wheel`, minimize it to the **system tray icon** (click the icon to show/hide, right-click for Start/Pause/Stop/Exit). Task note windows stay open on their own, so you can keep writing.
 - Dark, modern look with a clock icon, a graphical **setup wizard** and an uninstaller.
 
 > The app interface is currently in Spanish.
