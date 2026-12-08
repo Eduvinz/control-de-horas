@@ -24,6 +24,8 @@ public static class Fmt
         s = (s ?? "").Trim().ToLowerInvariant(); seconds = 0;
         var m = Regex.Match(s, @"^(\d+):(\d{1,2})$");
         if (m.Success) { seconds = int.Parse(m.Groups[1].Value) * 3600 + int.Parse(m.Groups[2].Value) * 60; return seconds > 0; }
+        var hm = Regex.Match(s, @"^(\d+)\s*h\s*(\d{1,2})\s*m?$");
+        if (hm.Success) { seconds = int.Parse(hm.Groups[1].Value) * 3600 + int.Parse(hm.Groups[2].Value) * 60; return seconds > 0; }
         if (s.EndsWith("m") && Num(s.TrimEnd('m'), out double mi)) { seconds = mi * 60; return seconds > 0; }
         if (Num(s.TrimEnd('h'), out double h)) { seconds = h * 3600; return seconds > 0; }
         return false;
@@ -39,9 +41,26 @@ public class Entry
     public double Rate { get; set; }
     public string Currency { get; set; } = "$";
     public bool Manual { get; set; }
-    [JsonIgnore] public string Date => Start.ToString("yyyy-MM-dd");
-    [JsonIgnore] public string Time => Manual ? Lang.T("manual") : Start.ToString("HH:mm");
-    [JsonIgnore] public string Dur => Fmt.Hm(Seconds);
+    [JsonIgnore] public string Date
+    {
+        get => Start.ToString("yyyy-MM-dd");
+        set { if (DateTime.TryParseExact((value ?? "").Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) Start = d.Date + Start.TimeOfDay; }
+    }
+    [JsonIgnore] public string Time
+    {
+        get => Manual ? Lang.T("manual") : Start.ToString("HH:mm");
+        set
+        {
+            var m = Regex.Match((value ?? "").Trim(), @"^(\d{1,2})[:.h](\d{2})$");
+            if (m.Success && int.Parse(m.Groups[1].Value) < 24 && int.Parse(m.Groups[2].Value) < 60)
+            { Start = Start.Date.AddHours(int.Parse(m.Groups[1].Value)).AddMinutes(int.Parse(m.Groups[2].Value)); Manual = false; }
+        }
+    }
+    [JsonIgnore] public string Dur
+    {
+        get => Fmt.Hm(Seconds);
+        set { if (Fmt.Duration(value, out double sec)) Seconds = sec; }
+    }
     [JsonIgnore] public string Money => Fmt.Money(Seconds / 3600 * Rate, Currency);
 }
 
@@ -84,6 +103,7 @@ public class Row
 {
     public string Name { get; set; }
     public string Hours { get; set; }
+    public string Notes { get; set; } = "";
     public string Money { get; set; }
     public int Count { get; set; }
     public string Link { get; set; } = "";   // antiguo (un solo link); se migra a Links

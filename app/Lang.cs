@@ -75,7 +75,8 @@ public sealed class Lang : INotifyPropertyChanged
         ["DÍA (AAAA-MM-DD)"] = "DAY (YYYY-MM-DD)",
         ["CUÁNTO (1:30 · 1.5 · 90m)"] = "HOW LONG (1:30 · 1.5 · 90m)",
         ["Eliminar seleccionada"] = "Delete selected",
-        ["Doble clic en Tarea para renombrar."] = "Double-click a Task to rename it.",
+        ["Doble clic en una celda para editar fecha, tarea, hora o duración."] = "Double-click a cell to edit the date, task, time or duration.",
+        ["NOTAS"] = "NOTES",
         ["FECHA"] = "DATE", ["TAREA"] = "TASK", ["INICIO"] = "START", ["DURACIÓN"] = "DURATION", ["GANADO"] = "EARNED",
         ["manual"] = "manual",
         // tareas

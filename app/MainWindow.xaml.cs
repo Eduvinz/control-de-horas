@@ -350,7 +350,8 @@ public partial class MainWindow : Window
         if (names.Count == 0) menu.Items.Add(new MenuItem { Header = Lang.T("(sin tareas todavía)"), IsEnabled = false });
         foreach (var n in names)
         {
-            var name = n; var mi = new MenuItem { Header = name };
+            var name = n; double used = S.Entries.Where(x => string.Equals(x.Task, name, StringComparison.OrdinalIgnoreCase)).Sum(x => x.Seconds);
+            var mi = new MenuItem { Header = used > 0 ? "✓ " + name + "   · " + Fmt.Hm(used) : name };
             mi.Click += (a, b) => pick(name);
             menu.Items.Add(mi);
         }
@@ -377,7 +378,7 @@ public partial class MainWindow : Window
     void RefreshLog() => LogGrid.ItemsSource = S.Entries.OrderByDescending(x => x.Start).ToList();
 
     void LogGrid_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e) =>
-        Dispatcher.BeginInvoke(new Action(() => { Save(); RefreshTodos(); }), DispatcherPriority.Background);
+        Dispatcher.BeginInvoke(new Action(() => { Save(); UpdateUi(); RefreshAll(); }), DispatcherPriority.Background);
 
     void AddManual_Click(object s, RoutedEventArgs e)
     {
@@ -404,7 +405,7 @@ public partial class MainWindow : Window
         foreach (var t in S.Todos)
         {
             double sec = S.Entries.Where(x => string.Equals(x.Task, t.Text, StringComparison.OrdinalIgnoreCase)).Sum(x => x.Seconds);
-            t.Tracked = sec > 0 ? Fmt.Hm(sec) : "";
+            t.Tracked = sec > 0 ? "✓ " + Fmt.Hm(sec) : "";
         }
         TodoItems.ItemsSource = null;
         TodoItems.ItemsSource = S.Todos.OrderBy(t => t.Done).ThenBy(t => t.Created).ToList();
@@ -473,7 +474,7 @@ public partial class MainWindow : Window
             }).OrderByDescending(x => x.Sec).ToList();
         RepTasks.ItemsSource = byTask.Select(x => new Row
         {
-            Name = x.Key, Hours = Fmt.Hm(x.Sec), Money = Fmt.Money(x.Mon, cur), Count = x.N,
+            Name = x.Key, Hours = Fmt.Hm(x.Sec), Money = Fmt.Money(x.Mon, cur), Count = x.N, Notes = Flat(x.todo?.Notes),
             Link = x.todo != null && x.todo.Links.Count > 0 ? x.todo.Links.Count.ToString() : (string.IsNullOrWhiteSpace(x.todo?.Link) ? "" : "1"),
             Photos = x.todo != null && x.todo.Photos.Count > 0 ? x.todo.Photos.Count.ToString() : ""
         }).ToList();

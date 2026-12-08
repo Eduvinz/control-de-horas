@@ -242,7 +242,7 @@
             </Grid>
 
             <!-- PANEL EXPANDIDO -->
-            <Border x:Name="PanelBox" Visibility="Collapsed" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="14,12,14,14" Width="780" Height="380">
+            <Border x:Name="PanelBox" Visibility="Collapsed" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="14,12,14,14" Width="940" Height="380">
                 <DockPanel>
                     <Border DockPanel.Dock="Top" Background="#10FFFFFF" CornerRadius="10" Padding="3" HorizontalAlignment="Left" Margin="0,0,0,10">
                         <StackPanel Orientation="Horizontal">
@@ -278,18 +278,18 @@
                             </StackPanel>
                             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
                                 <Button Content="{l:T 'Eliminar seleccionada'}" Click="DelEntry_Click"/>
-                                <TextBlock Text="{l:T 'Doble clic en Tarea para renombrar.'}" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="10,0"/>
+                                <TextBlock Text="{l:T 'Doble clic en una celda para editar fecha, tarea, hora o duración.'}" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="10,0"/>
                             </StackPanel>
                             <DataGrid x:Name="LogGrid" IsReadOnly="False" CellEditEnding="LogGrid_CellEditEnding">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{l:T 'FECHA'}" Binding="{Binding Date}" IsReadOnly="True" Width="95"/>
+                                    <DataGridTextColumn Header="{l:T 'FECHA'}" Binding="{Binding Date}" Width="95"/>
                                     <DataGridTextColumn Header="{l:T 'TAREA'}" Binding="{Binding Task}" Width="*">
                                         <DataGridTextColumn.EditingElementStyle>
                                             <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="BorderThickness" Value="0"/></Style>
                                         </DataGridTextColumn.EditingElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="{l:T 'INICIO'}" Binding="{Binding Time}" IsReadOnly="True" Width="70"/>
-                                    <DataGridTextColumn Header="{l:T 'DURACIÓN'}" Binding="{Binding Dur}" IsReadOnly="True" Width="90"/>
+                                    <DataGridTextColumn Header="{l:T 'INICIO'}" Binding="{Binding Time}" Width="70"/>
+                                    <DataGridTextColumn Header="{l:T 'DURACIÓN'}" Binding="{Binding Dur}" Width="90"/>
                                     <DataGridTextColumn Header="{l:T 'GANADO'}" Binding="{Binding Money}" IsReadOnly="True" Width="110"/>
                                 </DataGrid.Columns>
                             </DataGrid>
@@ -359,18 +359,27 @@
                             <TextBlock x:Name="RepSummary" DockPanel.Dock="Top" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="3*"/>
+                                    <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="10"/>
-                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="250"/>
                                 </Grid.ColumnDefinitions>
                                 <DataGrid x:Name="RepTasks" IsReadOnly="True">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="{l:T 'TAREA'}" Binding="{Binding Name}" Width="*"/>
-                                        <DataGridTextColumn Header="{l:T 'HORAS'}" Binding="{Binding Hours}" Width="80"/>
-                                        <DataGridTextColumn Header="{l:T 'GANADO'}" Binding="{Binding Money}" Width="95"/>
-                                        <DataGridTextColumn Header="{l:T 'SES.'}" Binding="{Binding Count}" Width="40"/>
-                                        <DataGridTextColumn Header="{l:T 'LINK'}" Binding="{Binding Link}" Width="45"/>
-                                        <DataGridTextColumn Header="{l:T 'FOTOS'}" Binding="{Binding Photos}" Width="55"/>
+                                        <DataGridTextColumn Header="{l:T 'HORAS'}" Binding="{Binding Hours}" Width="70"/>
+                                        <DataGridTextColumn Header="{l:T 'GANADO'}" Binding="{Binding Money}" Width="90"/>
+                                        <DataGridTextColumn Header="{l:T 'SES.'}" Binding="{Binding Count}" Width="36"/>
+                                        <DataGridTextColumn Header="{l:T 'LINK'}" Binding="{Binding Link}" Width="42"/>
+                                        <DataGridTextColumn Header="{l:T 'FOTOS'}" Binding="{Binding Photos}" Width="52"/>
+                                        <DataGridTextColumn Header="{l:T 'NOTAS'}" Binding="{Binding Notes}" Width="2*">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                                    <Setter Property="ToolTip" Value="{Binding Notes}"/>
+                                                    <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
                                     </DataGrid.Columns>
                                 </DataGrid>
                                 <DataGrid x:Name="RepDays" Grid.Column="2" IsReadOnly="True">
