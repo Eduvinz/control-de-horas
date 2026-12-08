@@ -138,8 +138,11 @@ public static class UI
         w.Icon = BitmapFrame.Create(ms);
     }
 
+    const string BtnT = "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='Button'><Grid><Border Background='{TemplateBinding Background}' CornerRadius='8'/><Border x:Name='hov' Background='#18FFFFFF' CornerRadius='8' Visibility='Hidden'/><ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Grid><ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='hov' Property='Visibility' Value='Visible'/></Trigger><Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.35'/></Trigger></ControlTemplate.Triggers></ControlTemplate>";
+
     public static Button Btn(string text, double w = 96) =>
-        new Button { Content = text, Width = w, Height = 30, Margin = new Thickness(4, 0, 0, 0), Background = Panel, Foreground = Fg, Cursor = System.Windows.Input.Cursors.Hand };
+        new Button { Content = text, Width = w, Height = 30, Margin = new Thickness(4, 0, 0, 0), Background = Panel, Foreground = Fg, BorderThickness = new Thickness(0), Cursor = System.Windows.Input.Cursors.Hand,
+            Template = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(BtnT) };
 
     public static TextBlock Text(string t, double size = 13, bool bold = false, Brush c = null, double bottom = 8) =>
         new TextBlock { Text = t, FontSize = size, FontWeight = bold ? FontWeights.Bold : FontWeights.Normal, Foreground = c ?? Fg, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, bottom) };
@@ -172,7 +175,7 @@ public class SetupWindow : Window
         DockPanel.SetDock(headerHost, Dock.Top);
         var foot = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(16, 10, 16, 12) };
         foot.Children.Add(langBtn); foot.Children.Add(new Border { Width = 70 }); foot.Children.Add(back); foot.Children.Add(next); foot.Children.Add(cancel);
-        langBtn.Click += (s, e) => { if (page == 2) return; L.En = !L.En; Go(page); };
+        next.Background = UI.Accent; langBtn.Click += (s, e) => { if (page == 2) return; L.En = !L.En; Go(page); };
         var footB = new Border { Child = foot, Background = UI.Panel }; DockPanel.SetDock(footB, Dock.Bottom);
         root.Children.Add(headerHost); root.Children.Add(footB); root.Children.Add(body);
         Content = root;
@@ -291,7 +294,7 @@ public class UninstallWindow : Window
         root.Children.Add(h); root.Children.Add(footB); root.Children.Add(sp);
         Content = root;
         cancel.Click += (s, e) => Close();
-        go.Click += (s, e) => Run();
+        go.Background = UI.Accent; go.Click += (s, e) => Run();
     }
 
     void Run()
