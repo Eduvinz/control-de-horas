@@ -7,30 +7,31 @@ using System.Windows.Markup;
 
 namespace ControlDeHoras;
 
-// Idioma de la interfaz (ES / EN). Las claves son los textos en español.
+// UI language (English is the primary language, Spanish is the secondary one).
+// Keys are the English texts; the dictionary holds the Spanish translations.
 public sealed class Lang : INotifyPropertyChanged
 {
     public static readonly Lang I = new();
     public static readonly IValueConverter Conv = new LangConv();
     public event PropertyChangedEventHandler PropertyChanged;
 
-    public static bool En { get; private set; }
-    public static CultureInfo Culture { get; private set; } = new CultureInfo("es-CL");
-    public static string Code => En ? "en" : "es";
+    public static bool Es { get; private set; }
+    public static CultureInfo Culture { get; private set; } = new CultureInfo("en-US");
+    public static string Code => Es ? "es" : "en";
     public int Rev { get; private set; }
 
     public static string Detect() => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "es" : "en";
 
     public static void Set(string code)
     {
-        En = code == "en";
-        Culture = En ? new CultureInfo("en-US") : new CultureInfo("es-CL");
+        Es = code == "es";
+        Culture = Es ? new CultureInfo("es-CL") : new CultureInfo("en-US");
         I.Rev++;
         I.PropertyChanged?.Invoke(I, new PropertyChangedEventArgs(nameof(Rev)));
     }
 
-    public static string T(string es) => En && Dict.TryGetValue(es, out var en) ? en : es;
-    public static string T(string es, params object[] a) => string.Format(T(es), a);
+    public static string T(string en) => Es && Dict.TryGetValue(en, out var es) ? es : en;
+    public static string T(string en, params object[] a) => string.Format(T(en), a);
 
     sealed class LangConv : IValueConverter
     {
@@ -40,105 +41,140 @@ public sealed class Lang : INotifyPropertyChanged
 
     static readonly Dictionary<string, string> Dict = new()
     {
-        // cabecera
-        ["Pegar arriba de la pantalla"] = "Dock to the top of the screen",
-        ["Pegar abajo de la pantalla"] = "Dock to the bottom of the screen",
-        ["Siempre visible encima"] = "Always on top",
-        ["Contador más chico"] = "Smaller counter",
-        ["Contador más grande"] = "Bigger counter",
-        ["Registro, tareas e informe"] = "Time log, tasks and report",
-        ["Esconder en el icono de la bandeja"] = "Hide to the tray icon",
-        ["Cerrar (el contador sigue contando)"] = "Close (the timer keeps counting)",
-        ["Idioma / Language"] = "Language / Idioma",
-        ["DETENIDO"] = "STOPPED", ["TRABAJANDO"] = "WORKING", ["EN PAUSA"] = "PAUSED",
-        // contador
-        ["Moneda"] = "Currency",
-        ["Lo que ganas por hora (clic para cambiar)"] = "What you earn per hour (click to change)",
-        ["por hora"] = "per hour",
-        ["Detener y guardar"] = "Stop and save",
-        ["Iniciar"] = "Start", ["Pausa"] = "Pause", ["Continuar"] = "Resume",
-        ["Agregar a la lista de Tareas (Enter)"] = "Add to the Tasks list (Enter)",
-        ["Tareas recientes"] = "Recent tasks",
-        ["¿En qué estás trabajando?"] = "What are you working on?",
-        ["HOY"] = "TODAY", ["ESTA SEMANA"] = "THIS WEEK", ["TOTAL"] = "TOTAL",
-        // pestañas y registro
-        ["Registro de horas"] = "Time log", ["Tareas"] = "Tasks", ["Informe"] = "Report",
-        ["Agregar horas pasadas"] = "Add past hours",
-        ["Tarea"] = "Task",
-        ["Fecha AAAA-MM-DD"] = "Date YYYY-MM-DD",
-        ["Duración: 1:30, 1.5 o 90m"] = "Duration: 1:30, 1.5 or 90m",
-        ["Agregar"] = "Add",
-        ["Escribe una tarea nueva o elige una de la lista"] = "Type a new task or pick one from the list",
-        ["Elegir una tarea existente"] = "Pick an existing task",
-        ["Para trabajo que hiciste antes y no medimos con el contador."] = "For work you did earlier that the timer did not track.",
-        ["TAREA (QUÉ HICISTE)"] = "TASK (WHAT YOU DID)",
-        ["DÍA (AAAA-MM-DD)"] = "DAY (YYYY-MM-DD)",
-        ["CUÁNTO (1:30 · 1.5 · 90m)"] = "HOW LONG (1:30 · 1.5 · 90m)",
-        ["Eliminar seleccionada"] = "Delete selected",
-        ["Doble clic en una celda para editar fecha, tarea, hora o duración."] = "Double-click a cell to edit the date, task, time or duration.",
-        ["NOTAS"] = "NOTES",
-        ["FECHA"] = "DATE", ["TAREA"] = "TASK", ["INICIO"] = "START", ["DURACIÓN"] = "DURATION", ["GANADO"] = "EARNED",
+        ["Dock to the top of the screen"] = "Pegar arriba de la pantalla",
+        ["Dock to the bottom of the screen"] = "Pegar abajo de la pantalla",
+        ["Always on top"] = "Siempre visible encima",
+        ["Smaller counter"] = "Contador más chico",
+        ["Bigger counter"] = "Contador más grande",
+        ["Time log, tasks and report"] = "Registro, tareas e informe",
+        ["Hide to the tray icon"] = "Esconder en el icono de la bandeja",
+        ["Close (the timer keeps counting)"] = "Cerrar (el contador sigue contando)",
+        ["Language / Idioma"] = "Idioma / Language",
+        ["STOPPED"] = "DETENIDO",
+        ["WORKING"] = "TRABAJANDO",
+        ["PAUSED"] = "EN PAUSA",
+        ["Currency"] = "Moneda",
+        ["What you earn per hour (click to change)"] = "Lo que ganas por hora (clic para cambiar)",
+        ["per hour"] = "por hora",
+        ["Stop and save"] = "Detener y guardar",
+        ["Start"] = "Iniciar",
+        ["Pause"] = "Pausa",
+        ["Resume"] = "Continuar",
+        ["Add to the Tasks list (Enter)"] = "Agregar a la lista de Tareas (Enter)",
+        ["Recent tasks"] = "Tareas recientes",
+        ["What are you working on?"] = "¿En qué estás trabajando?",
+        ["TODAY"] = "HOY",
+        ["THIS WEEK"] = "ESTA SEMANA",
+        ["TOTAL"] = "TOTAL",
+        ["Time log"] = "Registro de horas",
+        ["Tasks"] = "Tareas",
+        ["Report"] = "Informe",
+        ["Add past hours"] = "Agregar horas pasadas",
+        ["Task"] = "Tarea",
+        ["Date YYYY-MM-DD"] = "Fecha AAAA-MM-DD",
+        ["Duration: 1:30, 1.5 or 90m"] = "Duración: 1:30, 1.5 o 90m",
+        ["Add"] = "Agregar",
+        ["Type a new task or pick one from the list"] = "Escribe una tarea nueva o elige una de la lista",
+        ["Pick an existing task"] = "Elegir una tarea existente",
+        ["For work you did earlier that the timer did not track."] = "Para trabajo que hiciste antes y no medimos con el contador.",
+        ["TASK (WHAT YOU DID)"] = "TAREA (QUÉ HICISTE)",
+        ["DAY (YYYY-MM-DD)"] = "DÍA (AAAA-MM-DD)",
+        ["HOW LONG (1:30 · 1.5 · 90m)"] = "CUÁNTO (1:30 · 1.5 · 90m)",
+        ["Delete selected"] = "Eliminar seleccionada",
+        ["Double-click a cell to edit the date, task, time or duration."] = "Doble clic en una celda para editar fecha, tarea, hora o duración.",
+        ["NOTES"] = "NOTAS",
+        ["DATE"] = "FECHA",
+        ["TASK"] = "TAREA",
+        ["START"] = "INICIO",
+        ["DURATION"] = "DURACIÓN",
+        ["EARNED"] = "GANADO",
         ["manual"] = "manual",
-        // tareas
-        ["Agregar tarea"] = "Add task",
-        ["Escribe una tarea y Enter"] = "Type a task and press Enter",
-        ["Links, notas y fotos"] = "Links, notes and photos",
-        ["Poner como tarea del momento"] = "Set as current task",
-        ["Borrar"] = "Delete",
-        ["nota "] = "note ", ["links:"] = "links:", ["fotos:"] = "photos:",
-        // informe
-        ["Desde"] = "From", ["hasta"] = "to", ["Generar"] = "Generate",
-        ["Hoy"] = "Today", ["Semana"] = "Week", ["Mes"] = "Month", ["Todo"] = "All",
-        ["Exportar CSV"] = "Export CSV", ["Exportar Word"] = "Export Word", ["Exportar PDF"] = "Export PDF",
-        ["Informe de horas"] = "Hours report", ["Por tarea"] = "By task", ["Por día"] = "By day", ["Detalle de sesiones"] = "Session details",
-        ["Horas"] = "Hours", ["Ganado"] = "Earned", ["Ses."] = "Sess.", ["Notas"] = "Notes", ["Día"] = "Day", ["Fecha"] = "Date", ["Inicio"] = "Start", ["Duración"] = "Duration",
-        ["Generado el {0}"] = "Generated on {0}", ["Links: {0}"] = "Links: {0}", ["Word (documento)|*.docx"] = "Word (document)|*.docx", ["PDF|*.pdf"] = "PDF|*.pdf",
-        ["No se pudo guardar el archivo:\n{0}"] = "Could not save the file:\n{0}",
-        ["HORAS"] = "HOURS", ["SES."] = "SES.", ["LINK"] = "LINKS", ["FOTOS"] = "PHOTOS", ["DÍA"] = "DAY",
-        // mensajes
-        ["Escribe una tarea primero"] = "Type a task first",
-        ["Ya está en Tareas"] = "Already in Tasks",
-        ["✓ Agregada a Tareas"] = "✓ Added to Tasks",
-        ["(sin tarea)"] = "(no task)",
-        ["(sin tareas todavía)"] = "(no tasks yet)",
-        ["Mostrar / ocultar"] = "Show / hide",
-        ["Iniciar / Pausa"] = "Start / Pause",
-        ["Salir"] = "Exit",
-        ["Sigue corriendo aquí abajo. Clic en el icono para mostrarlo."] = "It keeps running down here. Click the icon to show it.",
-        ["trabajando"] = "working", ["en pausa"] = "paused", ["detenido"] = "stopped",
-        ["Fecha inválida. Usa AAAA-MM-DD, por ejemplo 2026-12-05."] = "Invalid date. Use YYYY-MM-DD, for example 2026-12-05.",
-        ["Duración inválida. Usa 1:30, 1.5 o 90m."] = "Invalid duration. Use 1:30, 1.5 or 90m.",
-        ["Selecciona una fila del registro."] = "Select a row in the log.",
-        ["¿Eliminar {0} · {1} · {2}?"] = "Delete {0} · {1} · {2}?",
-        ["Eliminar"] = "Delete",
-        ["¿Borrar la tarea \"{0}\" (y sus fotos)?"] = "Delete the task \"{0}\" (and its photos)?",
-        ["Fecha inválida. Usa AAAA-MM-DD."] = "Invalid date. Use YYYY-MM-DD.",
-        ["Total {0}  ·  Ganado {1}  ·  {2} tareas  ·  {3} días"] = "Total {0}  ·  Earned {1}  ·  {2} tasks  ·  {3} days",
-        ["  ·  promedio {0} por día"] = "  ·  average {0} per day",
-        ["Informe guardado:\n{0}"] = "Report saved:\n{0}",
-        ["Fecha;Tarea;Inicio;Horas;Horas decimales;Ganado;Moneda;Link;Notas"] = "Date;Task;Start;Hours;Decimal hours;Earned;Currency;Link;Notes",
-        ["informe-horas"] = "hours-report", ["inicio"] = "start", ["hoy"] = "today",
-        // ventana de detalle
-        ["Detalle de tarea"] = "Task details",
-        ["Agregar fotos..."] = "Add photos...",
-        ["Pegar imagen"] = "Paste image",
-        ["Cerrar"] = "Close",
-        ["Fotos (varias: Agregar fotos, Ctrl+V o arrastra imágenes aquí)"] = "Photos (several: Add photos, Ctrl+V or drag images here)",
-        ["+ Agregar link"] = "+ Add link",
+        ["Add task"] = "Agregar tarea",
+        ["Type a task and press Enter"] = "Escribe una tarea y Enter",
+        ["Links, notes and photos"] = "Links, notas y fotos",
+        ["Set as current task"] = "Poner como tarea del momento",
+        ["Delete task"] = "Borrar",
+        ["note "] = "nota ",
+        ["links:"] = "links:",
+        ["photos:"] = "fotos:",
+        ["From"] = "Desde",
+        ["to"] = "hasta",
+        ["Generate"] = "Generar",
+        ["Today"] = "Hoy",
+        ["Week"] = "Semana",
+        ["Month"] = "Mes",
+        ["All"] = "Todo",
+        ["Export CSV"] = "Exportar CSV",
+        ["Export Word"] = "Exportar Word",
+        ["Export PDF"] = "Exportar PDF",
+        ["Hours report"] = "Informe de horas",
+        ["By task"] = "Por tarea",
+        ["By day"] = "Por día",
+        ["Session details"] = "Detalle de sesiones",
+        ["Hours"] = "Horas",
+        ["Earned"] = "Ganado",
+        ["Sess."] = "Ses.",
+        ["Notes"] = "Notas",
+        ["Day"] = "Día",
+        ["Date"] = "Fecha",
+        ["Start time"] = "Inicio",
+        ["Duration"] = "Duración",
+        ["Generated on {0}"] = "Generado el {0}",
+        ["Links: {0}"] = "Links: {0}",
+        ["Word (document)|*.docx"] = "Word (documento)|*.docx",
+        ["PDF|*.pdf"] = "PDF|*.pdf",
+        ["Could not save the file:\n{0}"] = "No se pudo guardar el archivo:\n{0}",
+        ["HOURS"] = "HORAS",
+        ["SES."] = "SES.",
+        ["LINKS"] = "LINK",
+        ["PHOTOS"] = "FOTOS",
+        ["DAY"] = "DÍA",
+        ["Type a task first"] = "Escribe una tarea primero",
+        ["Already in Tasks"] = "Ya está en Tareas",
+        ["✓ Added to Tasks"] = "✓ Agregada a Tareas",
+        ["(no task)"] = "(sin tarea)",
+        ["(no tasks yet)"] = "(sin tareas todavía)",
+        ["Show / hide"] = "Mostrar / ocultar",
+        ["Start / Pause"] = "Iniciar / Pausa",
+        ["Exit"] = "Salir",
+        ["It keeps running down here. Click the icon to show it."] = "Sigue corriendo aquí abajo. Clic en el icono para mostrarlo.",
+        ["working"] = "trabajando",
+        ["paused"] = "en pausa",
+        ["stopped"] = "detenido",
+        ["Invalid date. Use YYYY-MM-DD, for example 2026-12-05."] = "Fecha inválida. Usa AAAA-MM-DD, por ejemplo 2026-12-05.",
+        ["Invalid duration. Use 1:30, 1.5 or 90m."] = "Duración inválida. Usa 1:30, 1.5 o 90m.",
+        ["Select a row in the log."] = "Selecciona una fila del registro.",
+        ["Delete {0} · {1} · {2}?"] = "¿Eliminar {0} · {1} · {2}?",
+        ["Delete"] = "Eliminar",
+        ["Delete the task \"{0}\" (and its photos)?"] = "¿Borrar la tarea \"{0}\" (y sus fotos)?",
+        ["Invalid date. Use YYYY-MM-DD."] = "Fecha inválida. Usa AAAA-MM-DD.",
+        ["Total {0}  ·  Earned {1}  ·  {2} tasks  ·  {3} days"] = "Total {0}  ·  Ganado {1}  ·  {2} tareas  ·  {3} días",
+        ["  ·  average {0} per day"] = "  ·  promedio {0} por día",
+        ["Report saved:\n{0}"] = "Informe guardado:\n{0}",
+        ["Date;Task;Start;Hours;Decimal hours;Earned;Currency;Link;Notes"] = "Fecha;Tarea;Inicio;Horas;Horas decimales;Ganado;Moneda;Link;Notas",
+        ["hours-report"] = "informe-horas",
+        ["start"] = "inicio",
+        ["today"] = "hoy",
+        ["Task details"] = "Detalle de tarea",
+        ["Add photos..."] = "Agregar fotos...",
+        ["Paste image"] = "Pegar imagen",
+        ["Close"] = "Cerrar",
+        ["Photos (several: Add photos, Ctrl+V or drag images here)"] = "Fotos (varias: Agregar fotos, Ctrl+V o arrastra imágenes aquí)",
+        ["+ Add link"] = "+ Agregar link",
         ["Links"] = "Links",
-        ["Notas / informe"] = "Notes / report",
-        ["Abrir"] = "Open",
-        ["Solo se abren links http o https."] = "Only http or https links can be opened.",
-        ["Imágenes|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp"] = "Images|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp",
-        ["No hay una imagen en el portapapeles."] = "There is no image on the clipboard.",
-        ["Clic: abrir. Clic derecho: quitar"] = "Click: open. Right-click: remove",
-        ["¿Quitar esta foto de la tarea?"] = "Remove this photo from the task?",
-        ["Quitar"] = "Remove",
-        ["Sin fotos todavía."] = "No photos yet.",
+        ["Notes / report"] = "Notas / informe",
+        ["Open"] = "Abrir",
+        ["Only http or https links can be opened."] = "Solo se abren links http o https.",
+        ["Images|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp"] = "Imágenes|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp",
+        ["There is no image on the clipboard."] = "No hay una imagen en el portapapeles.",
+        ["Click: open. Right-click: remove"] = "Clic: abrir. Clic derecho: quitar",
+        ["Remove this photo from the task?"] = "¿Quitar esta foto de la tarea?",
+        ["Remove"] = "Quitar",
+        ["No photos yet."] = "Sin fotos todavía.",
     };
 }
 
-// {l:T 'texto en español'} → se traduce solo y cambia al vuelo
+// {l:T 'English text'} in XAML: translated automatically and switches live.
 [MarkupExtensionReturnType(typeof(string))]
 public class TExtension : MarkupExtension
 {

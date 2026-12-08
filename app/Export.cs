@@ -15,7 +15,7 @@ public class ReportData
     public (string Title, string[] Header, double[] Weights, List<string[]> Rows)[] Tables = Array.Empty<(string, string[], double[], List<string[]>)>();
 }
 
-// Exportar el informe a Word (.docx) y PDF sin librerías externas.
+// Export the report to Word (.docx) and PDF without external libraries.
 public static class Export
 {
     // ---------------- Word (.docx) ----------------
@@ -168,7 +168,7 @@ public static class Export
             var enc = Encoding.Latin1;
             var objs = new List<string>();
             int n = pages.Count;
-            // 1 catalog, 2 pages, 3 F1, 4 F2, luego (página, contenido) por cada página
+            // 1 catalog, 2 pages, 3 F1, 4 F2, then (page, content) for each page
             objs.Add("<< /Type /Catalog /Pages 2 0 R >>");
             objs.Add("<< /Type /Pages /Kids [" + string.Join(" ", Enumerable.Range(0, n).Select(i => $"{5 + i * 2} 0 R")) + $"] /Count {n} >>");
             objs.Add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");

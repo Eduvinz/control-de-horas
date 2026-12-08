@@ -70,12 +70,12 @@ public class Todo
     public string Text { get; set; } = "";
     public bool Done { get; set; }
     public DateTime Created { get; set; } = DateTime.Now;
-    public string Link { get; set; } = "";   // antiguo (un solo link); se migra a Links
+    public string Link { get; set; } = "";   // legacy (single link); migrated to Links
     public List<string> Links { get; set; } = new();
     public string Notes { get; set; } = "";
     public List<string> Photos { get; set; } = new();
     [JsonIgnore] public string Tracked { get; set; } = "";
-    [JsonIgnore] public string Extra => (string.IsNullOrWhiteSpace(Notes) ? "" : Lang.T("nota ")) + (Links.Any(l => !string.IsNullOrWhiteSpace(l)) || !string.IsNullOrWhiteSpace(Link) ? $"{Lang.T("links:")}{Math.Max(Links.Count(l => !string.IsNullOrWhiteSpace(l)), 1)} " : "") + (Photos.Count > 0 ? $"{Lang.T("fotos:")}{Photos.Count}" : "");
+    [JsonIgnore] public string Extra => (string.IsNullOrWhiteSpace(Notes) ? "" : Lang.T("note ")) + (Links.Any(l => !string.IsNullOrWhiteSpace(l)) || !string.IsNullOrWhiteSpace(Link) ? $"{Lang.T("links:")}{Math.Max(Links.Count(l => !string.IsNullOrWhiteSpace(l)), 1)} " : "") + (Photos.Count > 0 ? $"{Lang.T("photos:")}{Photos.Count}" : "");
 }
 
 public class Store
@@ -106,7 +106,7 @@ public class Row
     public string Notes { get; set; } = "";
     public string Money { get; set; }
     public int Count { get; set; }
-    public string Link { get; set; } = "";   // antiguo (un solo link); se migra a Links
+    public string Link { get; set; } = "";   // legacy (single link); migrated to Links
     public List<string> Links { get; set; } = new();
     public string Photos { get; set; } = "";
 }

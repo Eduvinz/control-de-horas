@@ -34,7 +34,7 @@ A small, good-looking **work time tracker for Windows**: a compact always-on-top
 
 ## Install
 
-Download `Instalar-Control-de-Horas.exe` from the [latest release](../../releases/latest) and run the wizard. It installs **per user** (no administrator rights needed), creates Desktop / Start Menu shortcuts if you want them, and registers an uninstaller in *Settings → Apps*. A portable `ControlDeHoras.exe` is also attached.
+Download `Control-de-Horas-Setup.exe` from the [latest release](../../releases/latest) and run the wizard. It installs **per user** (no administrator rights needed), creates Desktop / Start Menu shortcuts if you want them, and registers an uninstaller in *Settings → Apps*. A portable `ControlDeHoras.exe` is also attached.
 
 Self-contained: no .NET installation required.
 
@@ -46,7 +46,7 @@ Requirements: Windows 10/11 and the [.NET 9 SDK](https://dotnet.microsoft.com/do
 ./build.ps1
 ```
 
-This produces the portable app (`app/publish/ControlDeHoras.exe`) and the setup wizard (`installer/publish/Instalar-Control-de-Horas.exe`, which embeds the app).
+This produces the portable app (`app/publish/ControlDeHoras.exe`) and the setup wizard (`installer/publish/Control-de-Horas-Setup.exe`, which embeds the app).
 
 Project layout:
 

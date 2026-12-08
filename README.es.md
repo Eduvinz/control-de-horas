@@ -34,7 +34,7 @@ Un **contador de horas de trabajo para Windows**, pequeño y bonito: una barra c
 
 ## Instalación
 
-Descarga `Instalar-Control-de-Horas.exe` desde la [última versión](../../releases/latest) y ejecuta el asistente. Instala **por usuario** (no necesita permisos de administrador), crea accesos directos en el Escritorio y el menú Inicio si quieres, y registra un desinstalador en *Configuración → Aplicaciones*. También se adjunta `ControlDeHoras.exe` portable.
+Descarga `Control-de-Horas-Setup.exe` desde la [última versión](../../releases/latest) y ejecuta el asistente. Instala **por usuario** (no necesita permisos de administrador), crea accesos directos en el Escritorio y el menú Inicio si quieres, y registra un desinstalador en *Configuración → Aplicaciones*. También se adjunta `ControlDeHoras.exe` portable.
 
 Es autocontenido: no hace falta tener .NET instalado.
 
@@ -46,7 +46,7 @@ Requisitos: Windows 10/11 y el [SDK de .NET 9](https://dotnet.microsoft.com/down
 ./build.ps1
 ```
 
-Genera la app portable (`app/publish/ControlDeHoras.exe`) y el asistente de instalación (`installer/publish/Instalar-Control-de-Horas.exe`, que lleva la app dentro).
+Genera la app portable (`app/publish/ControlDeHoras.exe`) y el asistente de instalación (`installer/publish/Control-de-Horas-Setup.exe`, que lleva la app dentro).
 
 Estructura del proyecto:
 

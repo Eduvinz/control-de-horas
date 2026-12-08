@@ -5,8 +5,8 @@
     <UseWPF>true</UseWPF>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <RootNamespace>Instalador</RootNamespace>
-    <AssemblyName>Instalar-Control-de-Horas</AssemblyName>
+    <RootNamespace>Installer</RootNamespace>
+    <AssemblyName>Control-de-Horas-Setup</AssemblyName>
     <ApplicationIcon>..\app\app.ico</ApplicationIcon>
     <Version>1.0.0</Version>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

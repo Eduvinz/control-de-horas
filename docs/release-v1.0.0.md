@@ -9,7 +9,7 @@ First public release of **Control de Horas**, a work time tracker for Windows.
 - Setup wizard (per-user, no admin rights) and uninstaller
 
 **Downloads**
-- `Instalar-Control-de-Horas.exe` — setup wizard (recommended)
+- `Control-de-Horas-Setup.exe` — setup wizard (recommended)
 - `ControlDeHoras.exe` — portable, no install
 
 Self-contained: no .NET required. The app interface is in Spanish.
@@ -25,7 +25,7 @@ Primera versión pública de **Control de Horas**, un contador de horas de traba
 - Asistente de instalación (por usuario, sin permisos de administrador) y desinstalador
 
 **Descargas**
-- `Instalar-Control-de-Horas.exe` — asistente de instalación (recomendado)
+- `Control-de-Horas-Setup.exe` — asistente de instalación (recomendado)
 - `ControlDeHoras.exe` — portable, sin instalar
 
 Autocontenido: no necesita .NET. La interfaz de la app está en español.
