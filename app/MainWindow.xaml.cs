@@ -419,6 +419,8 @@ public partial class MainWindow : Window
             (days > 0 ? $"  ·  promedio {Fmt.Hm(tot / days)} por día" : "");
     }
 
+    static string Flat(string s) => (s ?? "").Replace("\r", "").Replace("\n", " / ");
+
     static string Csv(string s) => "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
 
     void Csv_Click(object s, RoutedEventArgs e)
@@ -431,13 +433,13 @@ public partial class MainWindow : Window
         };
         if (dlg.ShowDialog() != true) return;
         var sb = new StringBuilder();
-        sb.AppendLine("Fecha;Tarea;Inicio;Horas;Horas decimales;Ganado;Moneda;Link");
+        sb.AppendLine("Fecha;Tarea;Inicio;Horas;Horas decimales;Ganado;Moneda;Link;Notas");
         foreach (var x in lastRep.OrderBy(x => x.Start))
         {
             var todo = S.Todos.FirstOrDefault(t => string.Equals(t.Text, x.Task, StringComparison.OrdinalIgnoreCase));
-            sb.AppendLine($"{x.Date};{Csv(x.Task)};{x.Time};{Fmt.Hm(x.Seconds)};{(x.Seconds / 3600):0.00};{(x.Seconds / 3600 * x.Rate):0.00};{Csv(x.Currency)};{Csv(todo?.Link)}");
+            sb.AppendLine($"{x.Date};{Csv(x.Task)};{x.Time};{Fmt.Hm(x.Seconds)};{(x.Seconds / 3600):0.00};{(x.Seconds / 3600 * x.Rate):0.00};{Csv(x.Currency)};{Csv(todo?.Link)};{Csv(Flat(todo?.Notes))}");
         }
-        sb.AppendLine($"TOTAL;;;{Fmt.Hm(lastRep.Sum(x => x.Seconds))};{(lastRep.Sum(x => x.Seconds) / 3600):0.00};{lastRep.Sum(x => x.Seconds / 3600 * x.Rate):0.00};;");
+        sb.AppendLine($"TOTAL;;;{Fmt.Hm(lastRep.Sum(x => x.Seconds))};{(lastRep.Sum(x => x.Seconds) / 3600):0.00};{lastRep.Sum(x => x.Seconds / 3600 * x.Rate):0.00};;;");
         File.WriteAllText(dlg.FileName, sb.ToString(), new UTF8Encoding(true));
         MessageBox.Show("Informe guardado:\n" + dlg.FileName);
     }

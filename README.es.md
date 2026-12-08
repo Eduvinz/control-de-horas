@@ -13,7 +13,7 @@ Un **contador de horas de trabajo para Windows**, pequeño y bonito: una barra c
 - **Horas**: hoy, esta semana y total, cada una con el dinero ganado.
 - Campo de **tarea del momento**. Pulsa **Enter** (o el botón **+**) para agregarla a tu lista de tareas.
 - **Registro de horas**: revisa las sesiones de hoy y de días anteriores, renombra tareas, elimina registros y **agrega horas pasadas** con fecha y duración (`1:30`, `1.5` o `90m`).
-- **Lista de tareas** con casillas, tiempo acumulado por tarea, un **link** y **fotos** por tarea (desde archivo o pegando una imagen del portapapeles).
+- **Lista de tareas** con casillas, tiempo acumulado por tarea, un **link**, **notas / informe** escritas y **fotos** por tarea (desde archivo o pegando una imagen del portapapeles).
 - **Informes** por rango de fechas (Hoy / Semana / Mes / Todo): totales, horas y dinero **por tarea** y **por día**, con **exportación a CSV** para Excel.
 - **Barra chica**: pégala **arriba o abajo** de la pantalla, déjala fija encima de otras ventanas, agranda o achica el contador (`A−` / `A+`), haz zoom a todo con `Ctrl + rueda del mouse` o minimízala a la barra de tareas.
 - Diseño oscuro y moderno, ícono de reloj, **asistente de instalación** gráfico y desinstalador.

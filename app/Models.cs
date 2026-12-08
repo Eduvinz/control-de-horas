@@ -51,9 +51,10 @@ public class Todo
     public bool Done { get; set; }
     public DateTime Created { get; set; } = DateTime.Now;
     public string Link { get; set; } = "";
+    public string Notes { get; set; } = "";
     public List<string> Photos { get; set; } = new();
     [JsonIgnore] public string Tracked { get; set; } = "";
-    [JsonIgnore] public string Extra => (string.IsNullOrWhiteSpace(Link) ? "" : "link ") + (Photos.Count > 0 ? $"fotos:{Photos.Count}" : "");
+    [JsonIgnore] public string Extra => (string.IsNullOrWhiteSpace(Notes) ? "" : "nota ") + (string.IsNullOrWhiteSpace(Link) ? "" : "link ") + (Photos.Count > 0 ? $"fotos:{Photos.Count}" : "");
 }
 
 public class Store
