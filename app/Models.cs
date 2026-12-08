@@ -11,7 +11,7 @@ public static class Fmt
 {
     public static string Hm(double s) { int t = (int)Math.Round(s); return $"{t / 3600}h {t % 3600 / 60:00}m"; }
     public static string Clock(double s) { int t = (int)s; return $"{t / 3600:00}:{t % 3600 / 60:00}:{t % 60:00}"; }
-    public static string Money(double v, string cur) => cur + " " + v.ToString("N2");
+    public static string Money(double v, string cur) => cur + " " + v.ToString("N2", Lang.Culture);
     public static bool Num(string s, out double v)
     {
         s = (s ?? "").Trim();
@@ -40,7 +40,7 @@ public class Entry
     public string Currency { get; set; } = "$";
     public bool Manual { get; set; }
     [JsonIgnore] public string Date => Start.ToString("yyyy-MM-dd");
-    [JsonIgnore] public string Time => Manual ? "manual" : Start.ToString("HH:mm");
+    [JsonIgnore] public string Time => Manual ? Lang.T("manual") : Start.ToString("HH:mm");
     [JsonIgnore] public string Dur => Fmt.Hm(Seconds);
     [JsonIgnore] public string Money => Fmt.Money(Seconds / 3600 * Rate, Currency);
 }
@@ -56,13 +56,14 @@ public class Todo
     public string Notes { get; set; } = "";
     public List<string> Photos { get; set; } = new();
     [JsonIgnore] public string Tracked { get; set; } = "";
-    [JsonIgnore] public string Extra => (string.IsNullOrWhiteSpace(Notes) ? "" : "nota ") + (Links.Any(l => !string.IsNullOrWhiteSpace(l)) || !string.IsNullOrWhiteSpace(Link) ? $"links:{Math.Max(Links.Count(l => !string.IsNullOrWhiteSpace(l)), 1)} " : "") + (Photos.Count > 0 ? $"fotos:{Photos.Count}" : "");
+    [JsonIgnore] public string Extra => (string.IsNullOrWhiteSpace(Notes) ? "" : Lang.T("nota ")) + (Links.Any(l => !string.IsNullOrWhiteSpace(l)) || !string.IsNullOrWhiteSpace(Link) ? $"{Lang.T("links:")}{Math.Max(Links.Count(l => !string.IsNullOrWhiteSpace(l)), 1)} " : "") + (Photos.Count > 0 ? $"{Lang.T("fotos:")}{Photos.Count}" : "");
 }
 
 public class Store
 {
     public double Rate { get; set; }
     public string Currency { get; set; } = "$";
+    public string Lang { get; set; } = "";
     public double TimerFont { get; set; } = 40;
     public double Zoom { get; set; } = 1;
     public string Dock { get; set; } = "Top";

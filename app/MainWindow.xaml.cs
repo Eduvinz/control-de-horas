@@ -32,6 +32,8 @@ public partial class MainWindow : Window
         file = Path.Combine(dir, "datos.json");
         photoDir = Path.Combine(dir, "fotos");
         S = LoadStore();
+        if (S.Lang != "es" && S.Lang != "en") S.Lang = Lang.Detect();
+        Lang.Set(S.Lang);
         foreach (var t in S.Todos) if (!string.IsNullOrWhiteSpace(t.Link)) { if (!t.Links.Contains(t.Link)) t.Links.Insert(0, t.Link); t.Link = ""; }
 
         CurBox.Text = S.Currency;
@@ -48,7 +50,7 @@ public partial class MainWindow : Window
         tick.Tick += (s, e) => UpdateUi();
         tick.Start();
         InitTray();
-        UpdateUi();
+        ApplyLang();
         Closing += (s, e) => { S.CurrentTask = TaskBox.Text; Save(); };
     }
 
@@ -138,11 +140,11 @@ public partial class MainWindow : Window
     void AddTaskFromBar_Click(object s, RoutedEventArgs e)
     {
         var t = TaskBox.Text.Trim();
-        if (t.Length == 0) { Toast("Escribe una tarea primero", false); TaskBox.Focus(); return; }
-        if (S.Todos.Any(x => string.Equals(x.Text, t, StringComparison.OrdinalIgnoreCase))) { Toast("Ya está en Tareas", false); return; }
+        if (t.Length == 0) { Toast(Lang.T("Escribe una tarea primero"), false); TaskBox.Focus(); return; }
+        if (S.Todos.Any(x => string.Equals(x.Text, t, StringComparison.OrdinalIgnoreCase))) { Toast(Lang.T("Ya está en Tareas"), false); return; }
         S.Todos.Add(new Todo { Text = t });
         S.CurrentTask = t; Save(); RefreshTodos();
-        Toast("✓ Agregada a Tareas", true);
+        Toast(Lang.T("✓ Agregada a Tareas"), true);
     }
 
     void Toast(string msg, bool ok)
@@ -183,14 +185,34 @@ public partial class MainWindow : Window
             Visible = true
         };
         tray.MouseClick += (s, e) => { if (e.Button == System.Windows.Forms.MouseButtons.Left) ToggleVisible(); };
-        var menu = new System.Windows.Forms.ContextMenuStrip();
-        menu.Items.Add("Mostrar / ocultar", null, (s, e) => ToggleVisible());
-        menu.Items.Add("Iniciar / Pausa", null, (s, e) => Start_Click(this, new RoutedEventArgs()));
-        menu.Items.Add("Detener y guardar", null, (s, e) => Stop_Click(this, new RoutedEventArgs()));
-        menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
-        menu.Items.Add("Salir", null, (s, e) => Close());
-        tray.ContextMenuStrip = menu;
+        BuildTrayMenu();
         Closed += (s, e) => { tray.Visible = false; tray.Dispose(); };
+    }
+
+    void BuildTrayMenu()
+    {
+        var menu = new System.Windows.Forms.ContextMenuStrip();
+        menu.Items.Add(Lang.T("Mostrar / ocultar"), null, (s, e) => ToggleVisible());
+        menu.Items.Add(Lang.T("Iniciar / Pausa"), null, (s, e) => Start_Click(this, new RoutedEventArgs()));
+        menu.Items.Add(Lang.T("Detener y guardar"), null, (s, e) => Stop_Click(this, new RoutedEventArgs()));
+        menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+        menu.Items.Add(Lang.T("Salir"), null, (s, e) => Close());
+        tray.ContextMenuStrip = menu;
+    }
+
+    void Lang_Click(object s, RoutedEventArgs e)
+    {
+        S.Lang = Lang.En ? "es" : "en";
+        Lang.Set(S.Lang);
+        ApplyLang(); Save();
+    }
+
+    void ApplyLang()
+    {
+        BtnLang.Content = Lang.En ? "EN" : "ES";
+        lastState = null; lastTip = "";
+        if (tray != null) BuildTrayMenu();
+        UpdateUi(); RefreshAll();
     }
 
     public void ShowFromTray()
@@ -209,7 +231,7 @@ public partial class MainWindow : Window
     void Min_Click(object s, RoutedEventArgs e)
     {
         Hide();   // se guarda en el icono de la bandeja; las ventanas de notas siguen abiertas
-        if (!trayHintShown) { trayHintShown = true; tray.ShowBalloonTip(2500, "Control de Horas", "Sigue corriendo aquí abajo. Clic en el icono para mostrarlo.", System.Windows.Forms.ToolTipIcon.Info); }
+        if (!trayHintShown) { trayHintShown = true; tray.ShowBalloonTip(2500, "Control de Horas", Lang.T("Sigue corriendo aquí abajo. Clic en el icono para mostrarlo."), System.Windows.Forms.ToolTipIcon.Info); }
     }
     void Close_Click(object s, RoutedEventArgs e) => Close();
 
@@ -255,7 +277,7 @@ public partial class MainWindow : Window
             var name = TaskBox.Text.Trim();
             S.Entries.Add(new Entry
             {
-                Task = name.Length == 0 ? "(sin tarea)" : name,
+                Task = name.Length == 0 ? Lang.T("(sin tarea)") : name,
                 Start = S.SessionStart ?? DateTime.Now.AddSeconds(-sec),
                 Seconds = sec, Rate = S.Rate, Currency = S.Currency
             });
@@ -286,7 +308,7 @@ public partial class MainWindow : Window
             lastState = st;
             var green = Color.FromRgb(0x22, 0xC5, 0x5E); var amber = Color.FromRgb(0xF5, 0xB5, 0x44); var gray = Color.FromRgb(0x5C, 0x5C, 0x68);
             StatusDot.Fill = new SolidColorBrush(st == "Running" ? green : st == "Paused" ? amber : gray);
-            StatusText.Text = st == "Running" ? "TRABAJANDO" : st == "Paused" ? "EN PAUSA" : "DETENIDO";
+            StatusText.Text = Lang.T(st == "Running" ? "TRABAJANDO" : st == "Paused" ? "EN PAUSA" : "DETENIDO");
             StatusText.Foreground = new SolidColorBrush(st == "Stopped" ? Color.FromRgb(0x8E, 0x8E, 0x9A) : (st == "Running" ? green : amber));
             StatusDot.BeginAnimation(OpacityProperty, st == "Running"
                 ? new DoubleAnimation(1, 0.25, TimeSpan.FromSeconds(0.9)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever }
@@ -294,7 +316,7 @@ public partial class MainWindow : Window
             TimerText.Foreground = new SolidColorBrush(st == "Running" ? Colors.White : st == "Paused" ? amber : Color.FromRgb(0x8E, 0x8E, 0x9A));
             BtnStart.Content = st == "Running" ? "" : "";
             BtnStart.Background = new SolidColorBrush(st == "Running" ? amber : green);
-            BtnStart.ToolTip = st == "Running" ? "Pausa" : st == "Paused" ? "Continuar" : "Iniciar";
+            BtnStart.ToolTip = Lang.T(st == "Running" ? "Pausa" : st == "Paused" ? "Continuar" : "Iniciar");
             BtnStop.IsEnabled = st != "Stopped";
         }
 
@@ -308,7 +330,7 @@ public partial class MainWindow : Window
             if (x.Start.Date >= weekStart) { sem += x.Seconds; mSem += x.Seconds / 3600 * x.Rate; }
             if (x.Start.Date == today) { hoy += x.Seconds; mHoy += x.Seconds / 3600 * x.Rate; }
         }
-        string tip = $"{Fmt.Clock(el)} · " + (S.State == "Running" ? "trabajando" : S.State == "Paused" ? "en pausa" : "detenido");
+        string tip = $"{Fmt.Clock(el)} · " + Lang.T(S.State == "Running" ? "trabajando" : S.State == "Paused" ? "en pausa" : "detenido");
         if (tray != null && tip != lastTip) { lastTip = tip; tray.Text = tip; }
         StatHoy.Text = Fmt.Hm(hoy); StatHoyM.Text = Fmt.Money(mHoy, cur);
         StatSem.Text = Fmt.Hm(sem); StatSemM.Text = Fmt.Money(mSem, cur);
@@ -321,7 +343,7 @@ public partial class MainWindow : Window
             .Concat(S.Entries.OrderByDescending(x => x.Start).Select(x => x.Task))
             .Where(n => !string.IsNullOrWhiteSpace(n)).Distinct(StringComparer.OrdinalIgnoreCase).Take(15).ToList();
         var menu = new ContextMenu();
-        if (names.Count == 0) menu.Items.Add(new MenuItem { Header = "(sin tareas todavía)", IsEnabled = false });
+        if (names.Count == 0) menu.Items.Add(new MenuItem { Header = Lang.T("(sin tareas todavía)"), IsEnabled = false });
         foreach (var n in names)
         {
             var name = n; var mi = new MenuItem { Header = name };
@@ -356,18 +378,18 @@ public partial class MainWindow : Window
     void AddManual_Click(object s, RoutedEventArgs e)
     {
         if (!DateTime.TryParseExact(MDate.Text.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d))
-        { MessageBox.Show("Fecha inválida. Usa AAAA-MM-DD, por ejemplo 2026-12-05."); return; }
+        { MessageBox.Show(Lang.T("Fecha inválida. Usa AAAA-MM-DD, por ejemplo 2026-12-05.")); return; }
         if (!Fmt.Duration(MDur.Text, out double sec))
-        { MessageBox.Show("Duración inválida. Usa 1:30, 1.5 o 90m."); return; }
+        { MessageBox.Show(Lang.T("Duración inválida. Usa 1:30, 1.5 o 90m.")); return; }
         var name = MTask.Text.Trim();
-        S.Entries.Add(new Entry { Task = name.Length == 0 ? "(sin tarea)" : name, Start = d.AddHours(12), Seconds = sec, Rate = S.Rate, Currency = S.Currency, Manual = true });
+        S.Entries.Add(new Entry { Task = name.Length == 0 ? Lang.T("(sin tarea)") : name, Start = d.AddHours(12), Seconds = sec, Rate = S.Rate, Currency = S.Currency, Manual = true });
         MDur.Text = ""; Save(); UpdateUi(); RefreshAll();
     }
 
     void DelEntry_Click(object s, RoutedEventArgs e)
     {
-        if (LogGrid.SelectedItem is not Entry en) { MessageBox.Show("Selecciona una fila del registro."); return; }
-        if (MessageBox.Show($"¿Eliminar {en.Date} · {en.Task} · {en.Dur}?", "Eliminar", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        if (LogGrid.SelectedItem is not Entry en) { MessageBox.Show(Lang.T("Selecciona una fila del registro.")); return; }
+        if (MessageBox.Show(Lang.T("¿Eliminar {0} · {1} · {2}?", en.Date, en.Task, en.Dur), Lang.T("Eliminar"), MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
         S.Entries.Remove(en); Save(); UpdateUi(); RefreshAll();
     }
 
@@ -397,7 +419,7 @@ public partial class MainWindow : Window
     void TodoDel_Click(object s, RoutedEventArgs e)
     {
         var t = TodoOf(s);
-        if (MessageBox.Show($"¿Borrar la tarea \"{t.Text}\" (y sus fotos)?", "Borrar", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        if (MessageBox.Show(Lang.T("¿Borrar la tarea \"{0}\" (y sus fotos)?", t.Text), Lang.T("Borrar"), MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
         foreach (var p in t.Photos) { try { File.Delete(p); } catch { } }
         S.Todos.Remove(t); Save(); RefreshTodos();
     }
@@ -434,7 +456,7 @@ public partial class MainWindow : Window
 
     void GenReport()
     {
-        if (!ParseDay(FromBox.Text, out repFrom) || !ParseDay(ToBox.Text, out repTo)) { RepSummary.Text = "Fecha inválida. Usa AAAA-MM-DD."; return; }
+        if (!ParseDay(FromBox.Text, out repFrom) || !ParseDay(ToBox.Text, out repTo)) { RepSummary.Text = Lang.T("Fecha inválida. Usa AAAA-MM-DD."); return; }
         lastRep = S.Entries.Where(x => (repFrom == null || x.Start.Date >= repFrom) && (repTo == null || x.Start.Date <= repTo)).ToList();
         string cur = string.IsNullOrWhiteSpace(S.Currency) ? "$" : S.Currency;
 
@@ -454,14 +476,14 @@ public partial class MainWindow : Window
         var byDay = lastRep.GroupBy(x => x.Start.Date).OrderByDescending(g => g.Key).ToList();
         RepDays.ItemsSource = byDay.Select(g => new Row
         {
-            Name = g.Key.ToString("yyyy-MM-dd ddd", new CultureInfo("es-CL")), Hours = Fmt.Hm(g.Sum(x => x.Seconds)),
+            Name = g.Key.ToString("yyyy-MM-dd ddd", Lang.Culture), Hours = Fmt.Hm(g.Sum(x => x.Seconds)),
             Money = Fmt.Money(g.Sum(x => x.Seconds / 3600 * x.Rate), cur), Count = g.Count()
         }).ToList();
 
         double tot = lastRep.Sum(x => x.Seconds), mon = lastRep.Sum(x => x.Seconds / 3600 * x.Rate);
         int days = byDay.Count;
-        RepSummary.Text = $"Total {Fmt.Hm(tot)}  ·  Ganado {Fmt.Money(mon, cur)}  ·  {byTask.Count} tareas  ·  {days} días" +
-            (days > 0 ? $"  ·  promedio {Fmt.Hm(tot / days)} por día" : "");
+        RepSummary.Text = Lang.T("Total {0}  ·  Ganado {1}  ·  {2} tareas  ·  {3} días", Fmt.Hm(tot), Fmt.Money(mon, cur), byTask.Count, days) +
+            (days > 0 ? Lang.T("  ·  promedio {0} por día", Fmt.Hm(tot / days)) : "");
     }
 
     static string Flat(string s) => (s ?? "").Replace("\r", "").Replace("\n", " / ");
@@ -474,11 +496,11 @@ public partial class MainWindow : Window
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
             Filter = "CSV (Excel)|*.csv",
-            FileName = $"informe-horas-{(repFrom?.ToString("yyyy-MM-dd") ?? "inicio")}_{(repTo?.ToString("yyyy-MM-dd") ?? "hoy")}.csv"
+            FileName = $"{Lang.T("informe-horas")}-{(repFrom?.ToString("yyyy-MM-dd") ?? Lang.T("inicio"))}_{(repTo?.ToString("yyyy-MM-dd") ?? Lang.T("hoy"))}.csv"
         };
         if (dlg.ShowDialog() != true) return;
         var sb = new StringBuilder();
-        sb.AppendLine("Fecha;Tarea;Inicio;Horas;Horas decimales;Ganado;Moneda;Link;Notas");
+        sb.AppendLine(Lang.T("Fecha;Tarea;Inicio;Horas;Horas decimales;Ganado;Moneda;Link;Notas"));
         foreach (var x in lastRep.OrderBy(x => x.Start))
         {
             var todo = S.Todos.FirstOrDefault(t => string.Equals(t.Text, x.Task, StringComparison.OrdinalIgnoreCase));
@@ -486,6 +508,6 @@ public partial class MainWindow : Window
         }
         sb.AppendLine($"TOTAL;;;{Fmt.Hm(lastRep.Sum(x => x.Seconds))};{(lastRep.Sum(x => x.Seconds) / 3600):0.00};{lastRep.Sum(x => x.Seconds / 3600 * x.Rate):0.00};;;");
         File.WriteAllText(dlg.FileName, sb.ToString(), new UTF8Encoding(true));
-        MessageBox.Show("Informe guardado:\n" + dlg.FileName);
+        MessageBox.Show(Lang.T("Informe guardado:\n{0}", dlg.FileName));
     }
 }

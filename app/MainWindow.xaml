@@ -1,6 +1,7 @@
 <Window x:Class="ControlDeHoras.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:ControlDeHoras"
         Title="Control de Horas" SizeToContent="WidthAndHeight" WindowStyle="None" ResizeMode="NoResize"
         AllowsTransparency="True" Background="Transparent" Foreground="#F2F2F7"
         WindowStartupLocation="Manual" Topmost="True" UseLayoutRounding="True"
@@ -152,14 +153,15 @@
                 <!-- cabecera: estado + controles de ventana -->
                 <DockPanel Grid.Row="0">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button Style="{StaticResource Ico}" Content="&#xE70E;" ToolTip="Pegar arriba de la pantalla" Click="DockTop_Click"/>
-                        <Button Style="{StaticResource Ico}" Content="&#xE70D;" ToolTip="Pegar abajo de la pantalla" Click="DockBottom_Click"/>
-                        <Button Style="{StaticResource Ico}" x:Name="BtnPin" Content="&#xE718;" ToolTip="Siempre visible encima" Click="Pin_Click"/>
-                        <Button Style="{StaticResource Ico}" Content="&#xE8E7;" ToolTip="Contador más chico" Click="FontMinus_Click"/>
-                        <Button Style="{StaticResource Ico}" Content="&#xE8E8;" ToolTip="Contador más grande" Click="FontPlus_Click"/>
-                        <Button Style="{StaticResource Ico}" x:Name="BtnExpand" Content="&#xE700;" ToolTip="Registro, tareas e informe" Click="Expand_Click"/>
-                        <Button Style="{StaticResource Ico}" Content="&#xE921;" ToolTip="Minimizar a la barra de tareas" Click="Min_Click"/>
-                        <Button Style="{StaticResource Ico}" Content="&#xE8BB;" ToolTip="Cerrar (el contador sigue contando)" Click="Close_Click"/>
+                        <Button Style="{StaticResource Ico}" x:Name="BtnLang" Width="34" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="11" FontWeight="SemiBold" ToolTip="{l:T 'Idioma / Language'}" Click="Lang_Click"/>
+                        <Button Style="{StaticResource Ico}" Content="&#xE70E;" ToolTip="{l:T 'Pegar arriba de la pantalla'}" Click="DockTop_Click"/>
+                        <Button Style="{StaticResource Ico}" Content="&#xE70D;" ToolTip="{l:T 'Pegar abajo de la pantalla'}" Click="DockBottom_Click"/>
+                        <Button Style="{StaticResource Ico}" x:Name="BtnPin" Content="&#xE718;" ToolTip="{l:T 'Siempre visible encima'}" Click="Pin_Click"/>
+                        <Button Style="{StaticResource Ico}" Content="&#xE8E7;" ToolTip="{l:T 'Contador más chico'}" Click="FontMinus_Click"/>
+                        <Button Style="{StaticResource Ico}" Content="&#xE8E8;" ToolTip="{l:T 'Contador más grande'}" Click="FontPlus_Click"/>
+                        <Button Style="{StaticResource Ico}" x:Name="BtnExpand" Content="&#xE700;" ToolTip="{l:T 'Registro, tareas e informe'}" Click="Expand_Click"/>
+                        <Button Style="{StaticResource Ico}" Content="&#xE921;" ToolTip="{l:T 'Esconder en el icono de la bandeja'}" Click="Min_Click"/>
+                        <Button Style="{StaticResource Ico}" Content="&#xE8BB;" ToolTip="{l:T 'Cerrar (el contador sigue contando)'}" Click="Close_Click"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#5C5C68" VerticalAlignment="Center"/>
@@ -183,17 +185,17 @@
                                    Typography.NumeralAlignment="Tabular"/>
                         <Border Background="#14FFFFFF" CornerRadius="7" Padding="6,2" Margin="0,3,0,0" HorizontalAlignment="Left">
                             <StackPanel Orientation="Horizontal">
-                                <TextBox x:Name="CurBox" Style="{StaticResource Bare}" MinWidth="14" Foreground="{StaticResource Dim}" ToolTip="Moneda" TextChanged="Rate_Changed" LostFocus="Rate_Lost"/>
-                                <TextBox x:Name="RateBox" Style="{StaticResource Bare}" MinWidth="30" ToolTip="Lo que ganas por hora (clic para cambiar)" TextChanged="Rate_Changed" LostFocus="Rate_Lost"/>
-                                <TextBlock Text="por hora" Foreground="{StaticResource Faint}" FontSize="11" VerticalAlignment="Center" Margin="2,0,0,0"/>
+                                <TextBox x:Name="CurBox" Style="{StaticResource Bare}" MinWidth="14" Foreground="{StaticResource Dim}" ToolTip="{l:T 'Moneda'}" TextChanged="Rate_Changed" LostFocus="Rate_Lost"/>
+                                <TextBox x:Name="RateBox" Style="{StaticResource Bare}" MinWidth="30" ToolTip="{l:T 'Lo que ganas por hora (clic para cambiar)'}" TextChanged="Rate_Changed" LostFocus="Rate_Lost"/>
+                                <TextBlock Text="{l:T 'por hora'}" Foreground="{StaticResource Faint}" FontSize="11" VerticalAlignment="Center" Margin="2,0,0,0"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button x:Name="BtnStop" Style="{StaticResource Round}" Width="40" Height="40" Background="#2A2A33" Foreground="#F87171"
-                                FontSize="13" Content="&#xE71A;" ToolTip="Detener y guardar" Click="Stop_Click" Margin="0,0,8,0"/>
+                                FontSize="13" Content="&#xE71A;" ToolTip="{l:T 'Detener y guardar'}" Click="Stop_Click" Margin="0,0,8,0"/>
                         <Button x:Name="BtnStart" Style="{StaticResource Round}" Width="54" Height="54" Background="#22C55E"
-                                FontSize="20" Content="&#xE768;" ToolTip="Iniciar" Click="Start_Click"/>
+                                FontSize="20" Content="&#xE768;" ToolTip="{l:T 'Iniciar'}" Click="Start_Click"/>
                     </StackPanel>
                 </Grid>
 
@@ -201,10 +203,10 @@
                 <Border Grid.Row="2" Background="{StaticResource Field}" CornerRadius="10" Margin="0,12,0,0" Padding="10,0,4,0" Height="36">
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Left" FontFamily="{StaticResource Icons}" Text="&#xE70F;" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <Button DockPanel.Dock="Right" x:Name="BtnAddTask" Style="{StaticResource Ico}" Content="&#xE710;" Foreground="#5B8CFF" FontSize="14" ToolTip="Agregar a la lista de Tareas (Enter)" Click="AddTaskFromBar_Click"/>
-                        <Button DockPanel.Dock="Right" x:Name="BtnRecent" Style="{StaticResource Ico}" Content="&#xE70D;" ToolTip="Tareas recientes" Click="Recent_Click"/>
+                        <Button DockPanel.Dock="Right" x:Name="BtnAddTask" Style="{StaticResource Ico}" Content="&#xE710;" Foreground="#5B8CFF" FontSize="14" ToolTip="{l:T 'Agregar a la lista de Tareas (Enter)'}" Click="AddTaskFromBar_Click"/>
+                        <Button DockPanel.Dock="Right" x:Name="BtnRecent" Style="{StaticResource Ico}" Content="&#xE70D;" ToolTip="{l:T 'Tareas recientes'}" Click="Recent_Click"/>
                         <Grid>
-                            <TextBlock x:Name="TaskHint" Text="¿En qué estás trabajando?" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="2,0" IsHitTestVisible="False"/>
+                            <TextBlock x:Name="TaskHint" Text="{l:T '¿En qué estás trabajando?'}" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="2,0" IsHitTestVisible="False"/>
                             <TextBox x:Name="TaskBox" Style="{StaticResource Bare}" FontSize="14" TextChanged="TaskBox_Changed" KeyDown="TaskBox_KeyDown"/>
                         </Grid>
                     </DockPanel>
@@ -220,19 +222,19 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <TextBlock Style="{StaticResource ChipLbl}" Text="HOY"/>
+                        <TextBlock Style="{StaticResource ChipLbl}" Text="{l:T 'HOY'}"/>
                         <TextBlock Style="{StaticResource ChipVal}" x:Name="StatHoy" Text="0h 00m"/>
                         <TextBlock Style="{StaticResource ChipMon}" x:Name="StatHoyM"/>
                     </StackPanel>
                     <Rectangle Grid.Column="1" Fill="{StaticResource Line}"/>
                     <StackPanel Grid.Column="2" Margin="14,0,0,0">
-                        <TextBlock Style="{StaticResource ChipLbl}" Text="ESTA SEMANA"/>
+                        <TextBlock Style="{StaticResource ChipLbl}" Text="{l:T 'ESTA SEMANA'}"/>
                         <TextBlock Style="{StaticResource ChipVal}" x:Name="StatSem" Text="0h 00m"/>
                         <TextBlock Style="{StaticResource ChipMon}" x:Name="StatSemM"/>
                     </StackPanel>
                     <Rectangle Grid.Column="3" Fill="{StaticResource Line}"/>
                     <StackPanel Grid.Column="4" Margin="14,0,0,0">
-                        <TextBlock Style="{StaticResource ChipLbl}" Text="TOTAL"/>
+                        <TextBlock Style="{StaticResource ChipLbl}" Text="{l:T 'TOTAL'}"/>
                         <TextBlock Style="{StaticResource ChipVal}" x:Name="StatTot" Text="0h 00m"/>
                         <TextBlock Style="{StaticResource ChipMon}" x:Name="StatTotM"/>
                     </StackPanel>
@@ -244,32 +246,32 @@
                 <DockPanel>
                     <Border DockPanel.Dock="Top" Background="#10FFFFFF" CornerRadius="10" Padding="3" HorizontalAlignment="Left" Margin="0,0,0,10">
                         <StackPanel Orientation="Horizontal">
-                            <Button x:Name="TabLog" Style="{StaticResource Tab}" Content="Registro de horas" Tag="Log" Click="Tab_Click"/>
-                            <Button x:Name="TabTodo" Style="{StaticResource Tab}" Content="Tareas" Tag="Todo" Click="Tab_Click"/>
-                            <Button x:Name="TabRep" Style="{StaticResource Tab}" Content="Informe" Tag="Rep" Click="Tab_Click"/>
+                            <Button x:Name="TabLog" Style="{StaticResource Tab}" Content="{l:T 'Registro de horas'}" Tag="Log" Click="Tab_Click"/>
+                            <Button x:Name="TabTodo" Style="{StaticResource Tab}" Content="{l:T 'Tareas'}" Tag="Todo" Click="Tab_Click"/>
+                            <Button x:Name="TabRep" Style="{StaticResource Tab}" Content="{l:T 'Informe'}" Tag="Rep" Click="Tab_Click"/>
                         </StackPanel>
                     </Border>
                     <Grid>
                         <!-- REGISTRO -->
                         <DockPanel x:Name="ViewLog">
                             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-                                <TextBlock Text="Agregar horas pasadas" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBox x:Name="MTask" Width="190" ToolTip="Tarea"/>
-                                <TextBox x:Name="MDate" Width="94" Margin="6,0" ToolTip="Fecha AAAA-MM-DD"/>
-                                <TextBox x:Name="MDur" Width="60" ToolTip="Duración: 1:30, 1.5 o 90m"/>
-                                <Button Content="Agregar" Background="#2F4F9E" Margin="6,0,0,0" Click="AddManual_Click"/>
+                                <TextBlock Text="{l:T 'Agregar horas pasadas'}" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox x:Name="MTask" Width="190" ToolTip="{l:T 'Tarea'}"/>
+                                <TextBox x:Name="MDate" Width="94" Margin="6,0" ToolTip="{l:T 'Fecha AAAA-MM-DD'}"/>
+                                <TextBox x:Name="MDur" Width="60" ToolTip="{l:T 'Duración: 1:30, 1.5 o 90m'}"/>
+                                <Button Content="{l:T 'Agregar'}" Background="#2F4F9E" Margin="6,0,0,0" Click="AddManual_Click"/>
                             </StackPanel>
                             <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-                                <Button Content="Eliminar seleccionada" Click="DelEntry_Click"/>
-                                <TextBlock Text="Doble clic en Tarea para renombrar." Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="10,0"/>
+                                <Button Content="{l:T 'Eliminar seleccionada'}" Click="DelEntry_Click"/>
+                                <TextBlock Text="{l:T 'Doble clic en Tarea para renombrar.'}" Foreground="{StaticResource Faint}" VerticalAlignment="Center" Margin="10,0"/>
                             </StackPanel>
                             <DataGrid x:Name="LogGrid" IsReadOnly="False" CellEditEnding="LogGrid_CellEditEnding">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="FECHA" Binding="{Binding Date}" IsReadOnly="True" Width="95"/>
-                                    <DataGridTextColumn Header="TAREA" Binding="{Binding Task}" Width="*"/>
-                                    <DataGridTextColumn Header="INICIO" Binding="{Binding Time}" IsReadOnly="True" Width="70"/>
-                                    <DataGridTextColumn Header="DURACIÓN" Binding="{Binding Dur}" IsReadOnly="True" Width="90"/>
-                                    <DataGridTextColumn Header="GANADO" Binding="{Binding Money}" IsReadOnly="True" Width="110"/>
+                                    <DataGridTextColumn Header="{l:T 'FECHA'}" Binding="{Binding Date}" IsReadOnly="True" Width="95"/>
+                                    <DataGridTextColumn Header="{l:T 'TAREA'}" Binding="{Binding Task}" Width="*"/>
+                                    <DataGridTextColumn Header="{l:T 'INICIO'}" Binding="{Binding Time}" IsReadOnly="True" Width="70"/>
+                                    <DataGridTextColumn Header="{l:T 'DURACIÓN'}" Binding="{Binding Dur}" IsReadOnly="True" Width="90"/>
+                                    <DataGridTextColumn Header="{l:T 'GANADO'}" Binding="{Binding Money}" IsReadOnly="True" Width="110"/>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </DockPanel>
@@ -277,8 +279,8 @@
                         <!-- TAREAS -->
                         <DockPanel x:Name="ViewTodo" Visibility="Collapsed">
                             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                                <Button DockPanel.Dock="Right" Content="Agregar tarea" Background="#2F4F9E" Margin="6,0,0,0" Click="AddTodo_Click"/>
-                                <TextBox x:Name="TodoBox" KeyDown="TodoBox_KeyDown" ToolTip="Escribe una tarea y Enter"/>
+                                <Button DockPanel.Dock="Right" Content="{l:T 'Agregar tarea'}" Background="#2F4F9E" Margin="6,0,0,0" Click="AddTodo_Click"/>
+                                <TextBox x:Name="TodoBox" KeyDown="TodoBox_KeyDown" ToolTip="{l:T 'Escribe una tarea y Enter'}"/>
                             </DockPanel>
                             <ScrollViewer VerticalScrollBarVisibility="Auto">
                                 <ItemsControl x:Name="TodoItems">
@@ -309,9 +311,9 @@
                                                     <TextBlock Grid.Column="2" Text="{Binding Extra}" Foreground="{StaticResource Dim}" Margin="6,0" VerticalAlignment="Center"/>
                                                     <TextBlock Grid.Column="3" Text="{Binding Tracked}" Foreground="{StaticResource Money}" Margin="6,0" VerticalAlignment="Center" MinWidth="60"/>
                                                     <StackPanel Grid.Column="4" Orientation="Horizontal">
-                                                        <Button Style="{StaticResource Ico}" Content="&#xE723;" ToolTip="Link y fotos" Click="TodoDetail_Click"/>
-                                                        <Button Style="{StaticResource Ico}" Content="&#xE768;" ToolTip="Poner como tarea del momento" Click="TodoUse_Click"/>
-                                                        <Button Style="{StaticResource Ico}" Content="&#xE74D;" ToolTip="Borrar" Click="TodoDel_Click"/>
+                                                        <Button Style="{StaticResource Ico}" Content="&#xE723;" ToolTip="{l:T 'Links, notas y fotos'}" Click="TodoDetail_Click"/>
+                                                        <Button Style="{StaticResource Ico}" Content="&#xE768;" ToolTip="{l:T 'Poner como tarea del momento'}" Click="TodoUse_Click"/>
+                                                        <Button Style="{StaticResource Ico}" Content="&#xE74D;" ToolTip="{l:T 'Borrar'}" Click="TodoDel_Click"/>
                                                     </StackPanel>
                                                 </Grid>
                                             </Border>
@@ -324,16 +326,16 @@
                         <!-- INFORME -->
                         <DockPanel x:Name="ViewRep" Visibility="Collapsed">
                             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                                <TextBlock Text="Desde" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{l:T 'Desde'}" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                 <TextBox x:Name="FromBox" Width="94"/>
-                                <TextBlock Text="hasta" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="8,0,6,0"/>
+                                <TextBlock Text="{l:T 'hasta'}" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="8,0,6,0"/>
                                 <TextBox x:Name="ToBox" Width="94"/>
-                                <Button Content="Generar" Background="#2F4F9E" Margin="6,2,2,2" Click="Gen_Click"/>
-                                <Button Content="Hoy" Tag="Hoy" Click="Preset_Click"/>
-                                <Button Content="Semana" Tag="Semana" Click="Preset_Click"/>
-                                <Button Content="Mes" Tag="Mes" Click="Preset_Click"/>
-                                <Button Content="Todo" Tag="Todo" Click="Preset_Click"/>
-                                <Button Content="Exportar CSV" Click="Csv_Click"/>
+                                <Button Content="{l:T 'Generar'}" Background="#2F4F9E" Margin="6,2,2,2" Click="Gen_Click"/>
+                                <Button Content="{l:T 'Hoy'}" Tag="Hoy" Click="Preset_Click"/>
+                                <Button Content="{l:T 'Semana'}" Tag="Semana" Click="Preset_Click"/>
+                                <Button Content="{l:T 'Mes'}" Tag="Mes" Click="Preset_Click"/>
+                                <Button Content="{l:T 'Todo'}" Tag="Todo" Click="Preset_Click"/>
+                                <Button Content="{l:T 'Exportar CSV'}" Click="Csv_Click"/>
                             </WrapPanel>
                             <TextBlock x:Name="RepSummary" DockPanel.Dock="Top" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap"/>
                             <Grid>
@@ -344,19 +346,19 @@
                                 </Grid.ColumnDefinitions>
                                 <DataGrid x:Name="RepTasks" IsReadOnly="True">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="TAREA" Binding="{Binding Name}" Width="*"/>
-                                        <DataGridTextColumn Header="HORAS" Binding="{Binding Hours}" Width="80"/>
-                                        <DataGridTextColumn Header="GANADO" Binding="{Binding Money}" Width="95"/>
-                                        <DataGridTextColumn Header="SES." Binding="{Binding Count}" Width="40"/>
-                                        <DataGridTextColumn Header="LINK" Binding="{Binding Link}" Width="45"/>
-                                        <DataGridTextColumn Header="FOTOS" Binding="{Binding Photos}" Width="55"/>
+                                        <DataGridTextColumn Header="{l:T 'TAREA'}" Binding="{Binding Name}" Width="*"/>
+                                        <DataGridTextColumn Header="{l:T 'HORAS'}" Binding="{Binding Hours}" Width="80"/>
+                                        <DataGridTextColumn Header="{l:T 'GANADO'}" Binding="{Binding Money}" Width="95"/>
+                                        <DataGridTextColumn Header="{l:T 'SES.'}" Binding="{Binding Count}" Width="40"/>
+                                        <DataGridTextColumn Header="{l:T 'LINK'}" Binding="{Binding Link}" Width="45"/>
+                                        <DataGridTextColumn Header="{l:T 'FOTOS'}" Binding="{Binding Photos}" Width="55"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                                 <DataGrid x:Name="RepDays" Grid.Column="2" IsReadOnly="True">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="DÍA" Binding="{Binding Name}" Width="*"/>
-                                        <DataGridTextColumn Header="HORAS" Binding="{Binding Hours}" Width="75"/>
-                                        <DataGridTextColumn Header="GANADO" Binding="{Binding Money}" Width="95"/>
+                                        <DataGridTextColumn Header="{l:T 'DÍA'}" Binding="{Binding Name}" Width="*"/>
+                                        <DataGridTextColumn Header="{l:T 'HORAS'}" Binding="{Binding Hours}" Width="75"/>
+                                        <DataGridTextColumn Header="{l:T 'GANADO'}" Binding="{Binding Money}" Width="95"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </Grid>

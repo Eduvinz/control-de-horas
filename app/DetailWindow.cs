@@ -39,7 +39,7 @@ public class DetailWindow : Window
         Directory.CreateDirectory(photoDir);
         if (!string.IsNullOrWhiteSpace(t.Link) && !t.Links.Contains(t.Link)) t.Links.Insert(0, t.Link);
         t.Link = "";
-        Title = "Detalle de tarea"; Width = 660; Height = 700; MinWidth = 500; MinHeight = 520;
+        Title = Lang.T("Detalle de tarea"); Width = 660; Height = 700; MinWidth = 500; MinHeight = 520;
         Background = new SolidColorBrush(Color.FromRgb(0x1B, 0x1B, 0x1F));
         Foreground = new SolidColorBrush(Color.FromRgb(0xF2, 0xF2, 0xF7));
         FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"); FontSize = 13;
@@ -53,9 +53,9 @@ public class DetailWindow : Window
 
         // pie: botones
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
-        var add = Btn("Agregar fotos..."); add.Click += (s, e) => AddFiles();
-        var paste = Btn("Pegar imagen"); paste.Click += (s, e) => PasteImage();
-        var close = Btn("Cerrar", "#2F4F9E"); close.Click += (s, e) => Close();
+        var add = Btn(Lang.T("Agregar fotos...")); add.Click += (s, e) => AddFiles();
+        var paste = Btn(Lang.T("Pegar imagen")); paste.Click += (s, e) => PasteImage();
+        var close = Btn(Lang.T("Cerrar"), "#2F4F9E"); close.Click += (s, e) => Close();
         bar.Children.Add(add); bar.Children.Add(paste); bar.Children.Add(close);
         DockPanel.SetDock(bar, Dock.Bottom); root.Children.Add(bar);
 
@@ -63,20 +63,20 @@ public class DetailWindow : Window
         var photosBox = new Border { Height = 150, BorderBrush = Line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 4, 0, 0),
             Child = new ScrollViewer { Content = wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
         DockPanel.SetDock(photosBox, Dock.Bottom); root.Children.Add(photosBox);
-        var photosLbl = Label("Fotos (varias: Agregar fotos, Ctrl+V o arrastra imágenes aquí)"); photosLbl.Margin = new Thickness(2, 10, 0, 0);
+        var photosLbl = Label(Lang.T("Fotos (varias: Agregar fotos, Ctrl+V o arrastra imágenes aquí)")); photosLbl.Margin = new Thickness(2, 10, 0, 0);
         DockPanel.SetDock(photosLbl, Dock.Bottom); root.Children.Add(photosLbl);
 
         // links (varios)
         var linkHead = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-        var addLink = Btn("+ Agregar link"); addLink.Margin = new Thickness(0); addLink.Padding = new Thickness(10, 3, 10, 3);
+        var addLink = Btn(Lang.T("+ Agregar link")); addLink.Margin = new Thickness(0); addLink.Padding = new Thickness(10, 3, 10, 3);
         DockPanel.SetDock(addLink, Dock.Right); addLink.Click += (s, e) => { todo.Links.Add(""); FillLinks(true); };
-        linkHead.Children.Add(addLink); linkHead.Children.Add(Label("Links"));
+        linkHead.Children.Add(addLink); linkHead.Children.Add(Label(Lang.T("Links")));
         DockPanel.SetDock(linkHead, Dock.Top); root.Children.Add(linkHead);
         var linksScroll = new ScrollViewer { Content = linksPanel, MaxHeight = 150, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(0, 0, 0, 8) };
         DockPanel.SetDock(linksScroll, Dock.Top); root.Children.Add(linksScroll);
 
         // notas / informe (ocupa el resto)
-        var notesLbl = Label("Notas / informe");
+        var notesLbl = Label(Lang.T("Notas / informe"));
         DockPanel.SetDock(notesLbl, Dock.Top); root.Children.Add(notesLbl);
         notesBox = Input(t.Notes ?? "");
         notesBox.AcceptsReturn = true; notesBox.AcceptsTab = true; notesBox.TextWrapping = TextWrapping.Wrap;
@@ -138,7 +138,7 @@ public class DetailWindow : Window
             var row = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
             var del = Btn("✕"); del.Margin = new Thickness(6, 0, 0, 0); del.Padding = new Thickness(10, 5, 10, 5); DockPanel.SetDock(del, Dock.Right);
             del.Click += (s, e) => { if (idx < todo.Links.Count) todo.Links.RemoveAt(idx); save(); FillLinks(false); };
-            var open = Btn("Abrir"); open.Margin = new Thickness(6, 0, 0, 0); DockPanel.SetDock(open, Dock.Right);
+            var open = Btn(Lang.T("Abrir")); open.Margin = new Thickness(6, 0, 0, 0); DockPanel.SetDock(open, Dock.Right);
             var box = Input(todo.Links[i]);
             box.TextChanged += (s, e) => { if (idx < todo.Links.Count) todo.Links[idx] = box.Text; };
             box.LostFocus += (s, e) => save();
@@ -154,14 +154,14 @@ public class DetailWindow : Window
     {
         var l = (text ?? "").Trim(); if (l.Length == 0) return;
         if (!l.Contains("://")) l = "https://" + l;
-        if (!Uri.TryCreate(l, UriKind.Absolute, out var u) || (u.Scheme != "http" && u.Scheme != "https")) { MessageBox.Show("Solo se abren links http o https."); return; }
+        if (!Uri.TryCreate(l, UriKind.Absolute, out var u) || (u.Scheme != "http" && u.Scheme != "https")) { MessageBox.Show(Lang.T("Solo se abren links http o https.")); return; }
         Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true });
     }
 
     // ---------- fotos ----------
     void AddFiles()
     {
-        var dlg = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Filter = "Imágenes|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp" };
+        var dlg = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Filter = Lang.T("Imágenes|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp") };
         if (dlg.ShowDialog() == true) AddPaths(dlg.FileNames);
     }
 
@@ -177,7 +177,7 @@ public class DetailWindow : Window
 
     void PasteImage()
     {
-        if (!Clipboard.ContainsImage()) { MessageBox.Show("No hay una imagen en el portapapeles."); return; }
+        if (!Clipboard.ContainsImage()) { MessageBox.Show(Lang.T("No hay una imagen en el portapapeles.")); return; }
         var img = Clipboard.GetImage();
         var dest = Path.Combine(photoDir, Guid.NewGuid().ToString("N") + ".png");
         using (var fs = File.Create(dest)) { var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(img)); enc.Save(fs); }
@@ -192,16 +192,16 @@ public class DetailWindow : Window
             if (!File.Exists(p)) continue;
             var bi = new BitmapImage();
             bi.BeginInit(); bi.UriSource = new Uri(p); bi.DecodePixelWidth = 200; bi.CacheOption = BitmapCacheOption.OnLoad; bi.EndInit();
-            var img = new Image { Source = bi, Width = 150, Height = 110, Stretch = Stretch.UniformToFill, Cursor = Cursors.Hand, ToolTip = "Clic: abrir. Clic derecho: quitar" };
+            var img = new Image { Source = bi, Width = 150, Height = 110, Stretch = Stretch.UniformToFill, Cursor = Cursors.Hand, ToolTip = Lang.T("Clic: abrir. Clic derecho: quitar") };
             var path = p;
             img.MouseLeftButtonUp += (s, e) => Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
             img.MouseRightButtonUp += (s, e) =>
             {
-                if (MessageBox.Show("¿Quitar esta foto de la tarea?", "Quitar", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                if (MessageBox.Show(Lang.T("¿Quitar esta foto de la tarea?"), Lang.T("Quitar"), MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
                 todo.Photos.Remove(path); try { File.Delete(path); } catch { } save(); Fill();
             };
             wrap.Children.Add(new Border { Child = img, Margin = new Thickness(4), CornerRadius = new CornerRadius(6), ClipToBounds = true });
         }
-        if (wrap.Children.Count == 0) wrap.Children.Add(new TextBlock { Text = "Sin fotos todavía.", Foreground = Dim, Margin = new Thickness(8) });
+        if (wrap.Children.Count == 0) wrap.Children.Add(new TextBlock { Text = Lang.T("Sin fotos todavía."), Foreground = Dim, Margin = new Thickness(8) });
     }
 }

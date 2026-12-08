@@ -18,7 +18,7 @@ A small, good-looking **work time tracker for Windows**: a compact always-on-top
 - **Small bar**: dock it to the **top or bottom** of the screen, pin it above other windows, make the counter bigger or smaller (`A−` / `A+`), zoom the whole UI with `Ctrl + mouse wheel`, minimize it to the **system tray icon** (click the icon to show/hide, right-click for Start/Pause/Stop/Exit). Task note windows stay open on their own, so you can keep writing.
 - Dark, modern look with a clock icon, a graphical **setup wizard** and an uninstaller.
 
-> The app interface is currently in Spanish.
+> The app interface is available in **English and Spanish**: click the `ES`/`EN` button in the bar to switch (it starts in your Windows language and remembers your choice). The setup wizard is Spanish only for now.
 
 ## Screenshots
 
