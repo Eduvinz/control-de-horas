@@ -26,26 +26,9 @@ public static class Program
 
 public static class L
 {
-    public static bool Es = Detect();   // English is the primary language
+    // The installer always starts in English; the ES / EN button switches to Spanish.
+    public static bool Es = false;
     public static string T(string en, string es) => Es ? es : en;
-
-    // Uses the language chosen in the app (data.json, or datos.json from older versions); otherwise the Windows language.
-    static bool Detect()
-    {
-        try
-        {
-            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ControlDeHoras");
-            foreach (var name in new[] { "data.json", "datos.json" })
-            {
-                var f = Path.Combine(dir, name);
-                if (!File.Exists(f)) continue;
-                var m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(f), "\"Lang\"\\s*:\\s*\"(es|en)\"");
-                if (m.Success) return m.Groups[1].Value == "es";
-            }
-        }
-        catch { }
-        return System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es";
-    }
 }
 
 public static class Core
