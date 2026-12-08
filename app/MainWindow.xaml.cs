@@ -32,6 +32,7 @@ public partial class MainWindow : Window
         file = Path.Combine(dir, "datos.json");
         photoDir = Path.Combine(dir, "fotos");
         S = LoadStore();
+        foreach (var t in S.Todos) if (!string.IsNullOrWhiteSpace(t.Link)) { if (!t.Links.Contains(t.Link)) t.Links.Insert(0, t.Link); t.Link = ""; }
 
         CurBox.Text = S.Currency;
         RateBox.Text = S.Rate.ToString("0.##");
@@ -446,7 +447,7 @@ public partial class MainWindow : Window
         RepTasks.ItemsSource = byTask.Select(x => new Row
         {
             Name = x.Key, Hours = Fmt.Hm(x.Sec), Money = Fmt.Money(x.Mon, cur), Count = x.N,
-            Link = string.IsNullOrWhiteSpace(x.todo?.Link) ? "" : "sí",
+            Link = x.todo != null && x.todo.Links.Count > 0 ? x.todo.Links.Count.ToString() : (string.IsNullOrWhiteSpace(x.todo?.Link) ? "" : "1"),
             Photos = x.todo != null && x.todo.Photos.Count > 0 ? x.todo.Photos.Count.ToString() : ""
         }).ToList();
 
@@ -481,7 +482,7 @@ public partial class MainWindow : Window
         foreach (var x in lastRep.OrderBy(x => x.Start))
         {
             var todo = S.Todos.FirstOrDefault(t => string.Equals(t.Text, x.Task, StringComparison.OrdinalIgnoreCase));
-            sb.AppendLine($"{x.Date};{Csv(x.Task)};{x.Time};{Fmt.Hm(x.Seconds)};{(x.Seconds / 3600):0.00};{(x.Seconds / 3600 * x.Rate):0.00};{Csv(x.Currency)};{Csv(todo?.Link)};{Csv(Flat(todo?.Notes))}");
+            sb.AppendLine($"{x.Date};{Csv(x.Task)};{x.Time};{Fmt.Hm(x.Seconds)};{(x.Seconds / 3600):0.00};{(x.Seconds / 3600 * x.Rate):0.00};{Csv(x.Currency)};{Csv(string.Join(" | ", todo?.Links ?? new List<string>()))};{Csv(Flat(todo?.Notes))}");
         }
         sb.AppendLine($"TOTAL;;;{Fmt.Hm(lastRep.Sum(x => x.Seconds))};{(lastRep.Sum(x => x.Seconds) / 3600):0.00};{lastRep.Sum(x => x.Seconds / 3600 * x.Rate):0.00};;;");
         File.WriteAllText(dlg.FileName, sb.ToString(), new UTF8Encoding(true));

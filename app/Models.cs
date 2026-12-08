@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Globalization;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
@@ -50,11 +51,12 @@ public class Todo
     public string Text { get; set; } = "";
     public bool Done { get; set; }
     public DateTime Created { get; set; } = DateTime.Now;
-    public string Link { get; set; } = "";
+    public string Link { get; set; } = "";   // antiguo (un solo link); se migra a Links
+    public List<string> Links { get; set; } = new();
     public string Notes { get; set; } = "";
     public List<string> Photos { get; set; } = new();
     [JsonIgnore] public string Tracked { get; set; } = "";
-    [JsonIgnore] public string Extra => (string.IsNullOrWhiteSpace(Notes) ? "" : "nota ") + (string.IsNullOrWhiteSpace(Link) ? "" : "link ") + (Photos.Count > 0 ? $"fotos:{Photos.Count}" : "");
+    [JsonIgnore] public string Extra => (string.IsNullOrWhiteSpace(Notes) ? "" : "nota ") + (Links.Any(l => !string.IsNullOrWhiteSpace(l)) || !string.IsNullOrWhiteSpace(Link) ? $"links:{Math.Max(Links.Count(l => !string.IsNullOrWhiteSpace(l)), 1)} " : "") + (Photos.Count > 0 ? $"fotos:{Photos.Count}" : "");
 }
 
 public class Store
@@ -83,6 +85,7 @@ public class Row
     public string Hours { get; set; }
     public string Money { get; set; }
     public int Count { get; set; }
-    public string Link { get; set; } = "";
+    public string Link { get; set; } = "";   // antiguo (un solo link); se migra a Links
+    public List<string> Links { get; set; } = new();
     public string Photos { get; set; } = "";
 }
