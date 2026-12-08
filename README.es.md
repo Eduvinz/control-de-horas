@@ -18,7 +18,7 @@ Un **contador de horas de trabajo para Windows**, pequeño y bonito: una barra c
 - **Barra chica**: pégala **arriba o abajo** de la pantalla, déjala fija encima de otras ventanas, agranda o achica el contador (`A−` / `A+`), haz zoom a todo con `Ctrl + rueda del mouse` o minimízala al **icono de la bandeja** (clic en el icono para mostrar/ocultar, clic derecho para Iniciar/Pausa/Detener/Salir). Las ventanas de notas de tareas siguen abiertas por su cuenta, así puedes seguir escribiendo.
 - Diseño oscuro y moderno, ícono de reloj, **asistente de instalación** gráfico y desinstalador.
 
-> La interfaz de la app está en **español e inglés**: pulsa el botón `ES`/`EN` de la barra para cambiar (parte con el idioma de Windows y recuerda tu elección). El asistente de instalación por ahora solo está en español.
+> La interfaz de la app está en **español e inglés**: pulsa el botón `ES`/`EN` de la barra para cambiar (parte con el idioma de Windows y recuerda tu elección). El asistente de instalación también es bilingüe.
 
 ## Capturas
 
