@@ -217,6 +217,17 @@ public static class Export
             y -= 10;
         }
 
+        // full-page picture (used when the text needs characters the built-in PDF font cannot draw, e.g. Japanese)
+        bool rasterStarted;
+        public void AddRasterPage(byte[] jpg, int w, int h)
+        {
+            if (rasterStarted) NewPage();
+            rasterStarted = true;
+            int id = AddImage(jpg, w, h);
+            cur.Append($"q {N(W)} 0 0 {N(H)} 0 0 cm /Im{id} Do Q\n");
+            pageImages[pages.Count - 1].Add(id);
+        }
+
         public int AddImage(byte[] jpg, int w, int h) { images.Add((jpg, w, h)); return images.Count - 1; }
 
         public void ImageGrid(List<int> ids)

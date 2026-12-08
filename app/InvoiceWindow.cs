@@ -16,6 +16,10 @@ public class InvoiceWindow : Window
     readonly Store s; readonly Action save; readonly Func<InvoiceOptions, InvoiceData> build;
     readonly TextBox from, to, number, note;
     readonly CheckBox prices, photos, notes;
+    readonly TextBox langBox = new() { Text = "en" };
+    readonly TextBlock transStatus = new() { Foreground = Dim, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 4, 0, 0) };
+    Button transBtn, origBtn;
+    bool confirmedSend;
     readonly FlowDocumentScrollViewer viewer = new();
     readonly DispatcherTimer debounce = new() { Interval = TimeSpan.FromMilliseconds(600) };
 
@@ -59,6 +63,20 @@ public class InvoiceWindow : Window
         left.Children.Add(opts);
         left.Children.Add(Lbl(Lang.T("The period and the tasks come from the dates chosen in the Report tab.")));
 
+        // ----- translate the whole report into any language -----
+        left.Children.Add(Lbl(Lang.T("TRANSLATE REPORT")));
+        Skin(langBox); langBox.Margin = new Thickness(0, 0, 0, 6); langBox.ToolTip = Lang.T("Language code, for example en, es, pt, fr, de, it, ja, zh-CN");
+        var langRow = new DockPanel();
+        var pick = Btn("\u25BE"); pick.Margin = new Thickness(6, 0, 0, 6); pick.Padding = new Thickness(10, 6, 10, 6); DockPanel.SetDock(pick, Dock.Right);
+        pick.ToolTip = Lang.T("Pick a language"); pick.Click += (a, b) => PickLanguage(pick);
+        langRow.Children.Add(pick); langRow.Children.Add(langBox);
+        left.Children.Add(langRow);
+        var transBar = new WrapPanel();
+        transBtn = Btn(Lang.T("Translate"), "#2F4F9E"); transBtn.Click += async (a, b) => await DoTranslate();
+        origBtn = Btn(Lang.T("Original")); origBtn.Click += (a, b) => { Invoice.Map = null; transStatus.Text = ""; Refresh(); };
+        transBar.Children.Add(transBtn); transBar.Children.Add(origBtn);
+        left.Children.Add(transBar); left.Children.Add(transStatus);
+
         var pdf = Btn(Lang.T("Save PDF"), "#2F4F9E"); pdf.Click += (a, b) => SaveFile("pdf");
         var word = Btn(Lang.T("Save Word")); word.Click += (a, b) => SaveFile("docx");
         var print = Btn(Lang.T("Print")); print.Click += (a, b) => Print();
@@ -75,7 +93,7 @@ public class InvoiceWindow : Window
         debounce.Tick += (a, b) => { debounce.Stop(); Refresh(); };
         foreach (var t in new[] { from, to, number, note }) t.TextChanged += (a, b) => { debounce.Stop(); debounce.Start(); };
         foreach (var c in new[] { prices, photos, notes }) c.Click += (a, b) => Refresh();
-        Closing += (a, b) => Persist();
+        Closing += (a, b) => { Persist(); Invoice.Map = null; };
         Loaded += (a, b) => Refresh();
     }
 
@@ -123,6 +141,58 @@ public class InvoiceWindow : Window
         var doc = Invoice.Doc(build(Opts()));
         doc.PageHeight = pd.PrintableAreaHeight; doc.PageWidth = pd.PrintableAreaWidth; doc.PagePadding = new Thickness(40); doc.ColumnWidth = 10000;
         pd.PrintDocument(((IDocumentPaginatorSource)doc).DocumentPaginator, Lang.T("Invoice / full report"));
+    }
+
+
+    // ---------- translation ----------
+    static readonly (string Name, string Code)[] Languages =
+    {
+        ("English", "en"), ("Español", "es"), ("Português", "pt"), ("Français", "fr"), ("Deutsch", "de"), ("Italiano", "it"),
+        ("Nederlands", "nl"), ("Polski", "pl"), ("Türkçe", "tr"), ("Русский", "ru"), ("العربية", "ar"), ("हिन्दी", "hi"),
+        ("中文 (简体)", "zh-CN"), ("日本語", "ja"), ("한국어", "ko"), ("Svenska", "sv"), ("Ελληνικά", "el")
+    };
+
+    void PickLanguage(FrameworkElement anchor)
+    {
+        var menu = new ContextMenu();
+        foreach (var (name, code) in Languages)
+        {
+            var c = code; var mi = new MenuItem { Header = name + "  (" + code + ")" };
+            mi.Click += (a, b) => langBox.Text = c;
+            menu.Items.Add(mi);
+        }
+        menu.PlacementTarget = anchor; menu.IsOpen = true;
+    }
+
+    async System.Threading.Tasks.Task DoTranslate()
+    {
+        var code = langBox.Text.Trim();
+        if (code.Length == 0) return;
+        if (!confirmedSend)
+        {
+            var ask = MessageBox.Show(Lang.T("To translate, the text of this report (task names and notes) is sent to the Google Translate online service. Continue?"),
+                Lang.T("TRANSLATE REPORT"), MessageBoxButton.YesNo);
+            if (ask != MessageBoxResult.Yes) return;
+            confirmedSend = true;
+        }
+        transBtn.IsEnabled = false; origBtn.IsEnabled = false;
+        transStatus.Text = Lang.T("Translating...");
+        try
+        {
+            Invoice.Map = null;
+            var raw = build(Opts());
+            var texts = Invoice.TextsToTranslate(raw);
+            var map = await Translator.TranslateManyAsync(texts, code, new Progress<int>(p => transStatus.Text = Lang.T("Translating...") + " " + p + "%"));
+            Invoice.Map = map;
+            transStatus.Text = Lang.T("Translated to {0}", code);
+        }
+        catch
+        {
+            Invoice.Map = null;
+            transStatus.Text = Lang.T("Translation failed. Check your internet connection.");
+        }
+        finally { transBtn.IsEnabled = true; origBtn.IsEnabled = true; }
+        Refresh();
     }
 
     // ---------- small UI helpers ----------
