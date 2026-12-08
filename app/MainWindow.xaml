@@ -357,6 +357,7 @@
                                 <Button Content="{l:T 'Export CSV'}" Click="Csv_Click"/>
                                 <Button Content="{l:T 'Export Word'}" Click="Word_Click"/>
                                 <Button Content="{l:T 'Export PDF'}" Click="Pdf_Click"/>
+                                <Button Content="{l:T 'Invoice / full report'}" Background="#2F4F9E" Click="Invoice_Click"/>
                             </WrapPanel>
                             <TextBlock x:Name="RepSummary" DockPanel.Dock="Top" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap"/>
                             <Grid>

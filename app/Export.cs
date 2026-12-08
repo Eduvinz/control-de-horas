@@ -75,14 +75,16 @@ public static class Export
     }
 
     // ---------------- PDF (Helvetica, A4) ----------------
-    sealed class PdfDoc
+    internal sealed class PdfDoc
     {
         const double W = 595, H = 842, M = 36;
         readonly List<StringBuilder> pages = new();
+        readonly List<SortedSet<int>> pageImages = new();
+        readonly List<(byte[] Data, int W, int H)> images = new();
         StringBuilder cur; double y;
         public PdfDoc() { NewPage(); }
 
-        void NewPage() { cur = new StringBuilder(); pages.Add(cur); y = H - M; }
+        void NewPage() { cur = new StringBuilder(); pages.Add(cur); pageImages.Add(new SortedSet<int>()); y = H - M; }
 
         static string Esc(string s)
         {
@@ -163,31 +165,95 @@ public static class Export
             y -= 12;
         }
 
+
+        // ----- primitives used by the invoice layout -----
+        static string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+        public double Left => M;
+        public double ContentWidth => W - 2 * M;
+        public void Down(double d) { y -= d; }
+        public void Need(double h) { if (y - h < M) NewPage(); }
+
+        public void TwoColumns(string t1, string b1, string t2, string b2)
+        {
+            double cw = ContentWidth / 2 - 10, sz = 10;
+            var l1 = Wrap(b1, cw, sz); var l2 = Wrap(b2, cw, sz);
+            double h = 14 + Math.Max(l1.Count, l2.Count) * sz * 1.3 + 6;
+            Need(h);
+            double top = y;
+            y = top - 9; Text(t1, M, 8, true, "0.42 0.45 0.5"); y = top - 9; Text(t2, M + cw + 20, 8, true, "0.42 0.45 0.5");
+            y = top - 14; foreach (var l in l1) { y -= sz * 1.3; Text(l, M, sz, false); }
+            y = top - 14; foreach (var l in l2) { y -= sz * 1.3; Text(l, M + cw + 20, sz, false); }
+            y = top - h;
+        }
+
+        public void TotalRight(string label, string value)
+        {
+            Need(30);
+            y -= 18;
+            string line = label + "   " + value;
+            double x = W - M - line.Length * 12 * 0.55;
+            Text(line, x, 12, true, "0.12 0.16 0.22");
+            y -= 14;
+        }
+
+        public int AddImage(byte[] jpg, int w, int h) { images.Add((jpg, w, h)); return images.Count - 1; }
+
+        public void ImageGrid(List<int> ids)
+        {
+            double cw = (ContentWidth - 12) / 2;
+            for (int i = 0; i < ids.Count; i += 2)
+            {
+                var row = ids.Skip(i).Take(2).ToList();
+                var sizes = row.Select(id =>
+                {
+                    var im = images[id]; double w = cw, h = im.H * w / im.W;
+                    if (h > 200) { h = 200; w = im.W * h / im.H; }
+                    return (w, h);
+                }).ToList();
+                double rowH = sizes.Max(z => z.h);
+                Need(rowH + 8);
+                for (int k = 0; k < row.Count; k++)
+                {
+                    double x = M + k * (cw + 12), yb = y - sizes[k].h;
+                    cur.Append($"q {N(sizes[k].w)} 0 0 {N(sizes[k].h)} {N(x)} {N(yb)} cm /Im{row[k]} Do Q\n");
+                    pageImages[pages.Count - 1].Add(row[k]);
+                }
+                y -= rowH + 8;
+            }
+        }
+
         public void Save(string path)
         {
             var enc = Encoding.Latin1;
-            var objs = new List<string>();
-            int n = pages.Count;
-            // 1 catalog, 2 pages, 3 F1, 4 F2, then (page, content) for each page
-            objs.Add("<< /Type /Catalog /Pages 2 0 R >>");
-            objs.Add("<< /Type /Pages /Kids [" + string.Join(" ", Enumerable.Range(0, n).Select(i => $"{5 + i * 2} 0 R")) + $"] /Count {n} >>");
-            objs.Add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
-            objs.Add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+            byte[] B(string t) => enc.GetBytes(t);
+            var objs = new List<byte[]>();
+            int n = pages.Count, imgBase = 5 + 2 * n;
+            // 1 catalog, 2 pages, 3 F1, 4 F2, then (page, content) for each page, then the images
+            objs.Add(B("<< /Type /Catalog /Pages 2 0 R >>"));
+            objs.Add(B("<< /Type /Pages /Kids [" + string.Join(" ", Enumerable.Range(0, n).Select(i => $"{5 + i * 2} 0 R")) + $"] /Count {n} >>"));
+            objs.Add(B("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"));
+            objs.Add(B("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"));
             for (int i = 0; i < n; i++)
             {
-                objs.Add($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {W} {H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents {6 + i * 2} 0 R >>");
+                string xo = pageImages[i].Count == 0 ? "" : " /XObject << " + string.Join(" ", pageImages[i].Select(k => $"/Im{k} {imgBase + k} 0 R")) + " >>";
+                objs.Add(B($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {W} {H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>{xo} >> /Contents {6 + i * 2} 0 R >>"));
                 var body = pages[i].ToString() + $"BT 0.6 0.62 0.66 rg /F1 8 Tf {M} 20 Td ({i + 1} / {n}) Tj ET\n";
-                objs.Add($"<< /Length {enc.GetByteCount(body)} >>\nstream\n{body}endstream");
+                objs.Add(B($"<< /Length {enc.GetByteCount(body)} >>\nstream\n{body}endstream"));
+            }
+            foreach (var im in images)
+            {
+                var head = B($"<< /Type /XObject /Subtype /Image /Width {im.W} /Height {im.H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length {im.Data.Length} >>\nstream\n");
+                objs.Add(head.Concat(im.Data).Concat(B("\nendstream")).ToArray());
             }
             using var ms = new MemoryStream();
-            void Put(string s) { var b = enc.GetBytes(s); ms.Write(b, 0, b.Length); }
-            Put("%PDF-1.4\n");
+            void Put(byte[] b) => ms.Write(b, 0, b.Length);
+            Put(B("%PDF-1.4\n"));
             var offs = new List<long>();
-            for (int i = 0; i < objs.Count; i++) { offs.Add(ms.Position); Put($"{i + 1} 0 obj\n{objs[i]}\nendobj\n"); }
+            for (int i = 0; i < objs.Count; i++) { offs.Add(ms.Position); Put(B($"{i + 1} 0 obj\n")); Put(objs[i]); Put(B("\nendobj\n")); }
             long xref = ms.Position;
-            Put($"xref\n0 {objs.Count + 1}\n0000000000 65535 f \n");
-            foreach (var o in offs) Put(o.ToString("0000000000") + " 00000 n \n");
-            Put($"trailer\n<< /Size {objs.Count + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+            Put(B($"xref\n0 {objs.Count + 1}\n0000000000 65535 f \n"));
+            foreach (var o in offs) Put(B(o.ToString("0000000000") + " 00000 n \n"));
+            Put(B($"trailer\n<< /Size {objs.Count + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n"));
             File.WriteAllBytes(path, ms.ToArray());
         }
     }

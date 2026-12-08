@@ -14,7 +14,7 @@ Un **contador de horas de trabajo para Windows**, pequeño y bonito: una barra c
 - Campo de **tarea del momento**. Pulsa **Enter** (o el botón **+**) para agregarla a tu lista de tareas.
 - **Registro de horas**: revisa las sesiones de hoy y de días anteriores, renombra tareas, elimina registros y **agrega horas pasadas** con fecha y duración (`1:30`, `1.5` o `90m`).
 - **Lista de tareas** con casillas, tiempo acumulado por tarea, **varios links**, **notas / informe** escritas y **varias fotos** por tarea (desde archivo, pegando con `Ctrl+V` o arrastrando imágenes).
-- **Informes** por rango de fechas (Hoy / Semana / Mes / Todo): totales, horas y dinero **por tarea** y **por día**, con **exportación a PDF, Word (.docx) y CSV** (el informe incluye las notas y links de tus tareas).
+- **Informes** por rango de fechas (Hoy / Semana / Mes / Todo): totales, horas y dinero **por tarea** y **por día**, con **exportación a PDF, Word (.docx) y CSV**. La ventana **Factura / informe completo** arma un documento terminado dentro de la app (factura con precios, o informe de trabajo sin ellos) con las tareas realizadas, notas, links y **fotos**, vista previa en vivo y Guardar PDF / Guardar Word / Imprimir, sin abrir Word.
 - **Barra chica**: pégala **arriba o abajo** de la pantalla, déjala fija encima de otras ventanas, agranda o achica el contador (`A−` / `A+`), haz zoom a todo con `Ctrl + rueda del mouse` o minimízala al **icono de la bandeja** (clic en el icono para mostrar/ocultar, clic derecho para Iniciar/Pausa/Detener/Salir). Las ventanas de notas de tareas siguen abiertas por su cuenta, así puedes seguir escribiendo.
 - Diseño oscuro y moderno, ícono de reloj, **asistente de instalación** gráfico y desinstalador.
 

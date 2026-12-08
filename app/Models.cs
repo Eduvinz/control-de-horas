@@ -83,6 +83,12 @@ public class Store
     public double Rate { get; set; }
     public string Currency { get; set; } = "$";
     public string Lang { get; set; } = "";
+    public string InvoiceFrom { get; set; } = "";
+    public string InvoiceTo { get; set; } = "";
+    public string InvoiceNote { get; set; } = "";
+    public bool InvoicePrices { get; set; } = true;
+    public bool InvoicePhotos { get; set; } = true;
+    public bool InvoiceNotes { get; set; } = true;
     public double TimerFont { get; set; } = 40;
     public double Zoom { get; set; } = 1;
     public string Dock { get; set; } = "Top";

@@ -547,6 +547,16 @@ public partial class MainWindow : Window
         catch (Exception ex) { MessageBox.Show(Lang.T("Could not save the file:\n{0}", ex.Message)); }
     }
 
+    void Invoice_Click(object s, RoutedEventArgs e)
+    {
+        GenReport();
+        if (lastRep.Count == 0) { MessageBox.Show(Lang.T("There are no hours in the selected range.")); return; }
+        string cur = string.IsNullOrWhiteSpace(S.Currency) ? "$" : S.Currency;
+        string period = (repFrom?.ToString("yyyy-MM-dd") ?? Lang.T("start")) + " → " + (repTo?.ToString("yyyy-MM-dd") ?? Lang.T("today"));
+        var snapshot = lastRep.ToList();
+        new InvoiceWindow(S, Save, o => Invoice.Build(snapshot, S.Todos, cur, period, o)).Show();
+    }
+
     void Word_Click(object s, RoutedEventArgs e) => ExportFile("Word (document)|*.docx", "docx", Export.Docx);
     void Pdf_Click(object s, RoutedEventArgs e) => ExportFile("PDF|*.pdf", "pdf", Export.Pdf);
 
