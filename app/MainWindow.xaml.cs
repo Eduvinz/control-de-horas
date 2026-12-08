@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -495,6 +496,57 @@ public partial class MainWindow : Window
     static string Flat(string s) => (s ?? "").Replace("\r", "").Replace("\n", " / ");
 
     static string Csv(string s) => "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
+
+    ReportData BuildReportData()
+    {
+        GenReport();
+        string cur = string.IsNullOrWhiteSpace(S.Currency) ? "$" : S.Currency;
+        var rd = new ReportData
+        {
+            Title = Lang.T("Informe de horas"),
+            Range = (repFrom?.ToString("yyyy-MM-dd") ?? Lang.T("inicio")) + "  →  " + (repTo?.ToString("yyyy-MM-dd") ?? Lang.T("hoy")),
+            Summary = RepSummary.Text,
+            Generated = Lang.T("Generado el {0}", DateTime.Now.ToString("yyyy-MM-dd HH:mm"))
+        };
+        var tasks = new List<string[]>();
+        foreach (var r in (RepTasks.ItemsSource as IEnumerable<Row>) ?? Enumerable.Empty<Row>())
+        {
+            var todo = S.Todos.FirstOrDefault(t => string.Equals(t.Text, r.Name, StringComparison.OrdinalIgnoreCase));
+            var links = todo?.Links.Where(l => !string.IsNullOrWhiteSpace(l)).ToList() ?? new List<string>();
+            var notes = (todo?.Notes ?? "").Trim();
+            if (links.Count > 0) notes += (notes.Length > 0 ? "\n" : "") + Lang.T("Links: {0}", string.Join("  ", links));
+            tasks.Add(new[] { r.Name, r.Hours, r.Money, r.Count.ToString(), notes });
+        }
+        var days = ((RepDays.ItemsSource as IEnumerable<Row>) ?? Enumerable.Empty<Row>()).Select(r => new[] { r.Name, r.Hours, r.Money }).ToList();
+        var ents = lastRep.OrderBy(x => x.Start).Select(x => new[] { x.Date, x.Task, x.Manual ? Lang.T("manual") : x.Start.ToString("HH:mm"), Fmt.Hm(x.Seconds), Fmt.Money(x.Seconds / 3600 * x.Rate, x.Currency) }).ToList();
+        rd.Tables = new[]
+        {
+            (Lang.T("Por tarea"), new[] { Lang.T("Tarea"), Lang.T("Horas"), Lang.T("Ganado"), Lang.T("Ses."), Lang.T("Notas") }, new[] { 3.0, 1.1, 1.5, 0.7, 4.2 }, tasks),
+            (Lang.T("Por día"), new[] { Lang.T("Día"), Lang.T("Horas"), Lang.T("Ganado") }, new[] { 3.0, 1.5, 2.0 }, days),
+            (Lang.T("Detalle de sesiones"), new[] { Lang.T("Fecha"), Lang.T("Tarea"), Lang.T("Inicio"), Lang.T("Duración"), Lang.T("Ganado") }, new[] { 1.5, 4.5, 1.0, 1.2, 1.6 }, ents),
+        };
+        return rd;
+    }
+
+    void ExportFile(string filterKey, string ext, Action<string, ReportData> write)
+    {
+        var rd = BuildReportData();
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Filter = Lang.T(filterKey),
+            FileName = $"{Lang.T("informe-horas")}-{(repFrom?.ToString("yyyy-MM-dd") ?? Lang.T("inicio"))}_{(repTo?.ToString("yyyy-MM-dd") ?? Lang.T("hoy"))}.{ext}"
+        };
+        if (dlg.ShowDialog() != true) return;
+        try
+        {
+            write(dlg.FileName, rd);
+            try { Process.Start(new ProcessStartInfo(dlg.FileName) { UseShellExecute = true }); } catch { }
+        }
+        catch (Exception ex) { MessageBox.Show(Lang.T("No se pudo guardar el archivo:\n{0}", ex.Message)); }
+    }
+
+    void Word_Click(object s, RoutedEventArgs e) => ExportFile("Word (documento)|*.docx", "docx", Export.Docx);
+    void Pdf_Click(object s, RoutedEventArgs e) => ExportFile("PDF|*.pdf", "pdf", Export.Pdf);
 
     void Csv_Click(object s, RoutedEventArgs e)
     {

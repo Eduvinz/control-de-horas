@@ -89,7 +89,11 @@ public sealed class Lang : INotifyPropertyChanged
         // informe
         ["Desde"] = "From", ["hasta"] = "to", ["Generar"] = "Generate",
         ["Hoy"] = "Today", ["Semana"] = "Week", ["Mes"] = "Month", ["Todo"] = "All",
-        ["Exportar CSV"] = "Export CSV",
+        ["Exportar CSV"] = "Export CSV", ["Exportar Word"] = "Export Word", ["Exportar PDF"] = "Export PDF",
+        ["Informe de horas"] = "Hours report", ["Por tarea"] = "By task", ["Por día"] = "By day", ["Detalle de sesiones"] = "Session details",
+        ["Horas"] = "Hours", ["Ganado"] = "Earned", ["Ses."] = "Sess.", ["Notas"] = "Notes", ["Día"] = "Day", ["Fecha"] = "Date", ["Inicio"] = "Start", ["Duración"] = "Duration",
+        ["Generado el {0}"] = "Generated on {0}", ["Links: {0}"] = "Links: {0}", ["Word (documento)|*.docx"] = "Word (document)|*.docx", ["PDF|*.pdf"] = "PDF|*.pdf",
+        ["No se pudo guardar el archivo:\n{0}"] = "Could not save the file:\n{0}",
         ["HORAS"] = "HOURS", ["SES."] = "SES.", ["LINK"] = "LINKS", ["FOTOS"] = "PHOTOS", ["DÍA"] = "DAY",
         // mensajes
         ["Escribe una tarea primero"] = "Type a task first",

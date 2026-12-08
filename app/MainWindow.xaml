@@ -355,6 +355,8 @@
                                 <Button Content="{l:T 'Mes'}" Tag="Mes" Click="Preset_Click"/>
                                 <Button Content="{l:T 'Todo'}" Tag="Todo" Click="Preset_Click"/>
                                 <Button Content="{l:T 'Exportar CSV'}" Click="Csv_Click"/>
+                                <Button Content="{l:T 'Exportar Word'}" Click="Word_Click"/>
+                                <Button Content="{l:T 'Exportar PDF'}" Click="Pdf_Click"/>
                             </WrapPanel>
                             <TextBlock x:Name="RepSummary" DockPanel.Dock="Top" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap"/>
                             <Grid>
