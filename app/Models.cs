@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+
+namespace ControlDeHoras;
+
+public static class Fmt
+{
+    public static string Hm(double s) { int t = (int)Math.Round(s); return $"{t / 3600}h {t % 3600 / 60:00}m"; }
+    public static string Clock(double s) { int t = (int)s; return $"{t / 3600:00}:{t % 3600 / 60:00}:{t % 60:00}"; }
+    public static string Money(double v, string cur) => cur + " " + v.ToString("N2");
+    public static bool Num(string s, out double v)
+    {
+        s = (s ?? "").Trim();
+        if (Regex.IsMatch(s, @"^\d{1,3}(\.\d{3})+$")) s = s.Replace(".", "");
+        return double.TryParse(s, NumberStyles.Float, CultureInfo.CurrentCulture, out v)
+            || double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
+    }
+    public static bool Duration(string s, out double seconds)
+    {
+        s = (s ?? "").Trim().ToLowerInvariant(); seconds = 0;
+        var m = Regex.Match(s, @"^(\d+):(\d{1,2})$");
+        if (m.Success) { seconds = int.Parse(m.Groups[1].Value) * 3600 + int.Parse(m.Groups[2].Value) * 60; return seconds > 0; }
+        if (s.EndsWith("m") && Num(s.TrimEnd('m'), out double mi)) { seconds = mi * 60; return seconds > 0; }
+        if (Num(s.TrimEnd('h'), out double h)) { seconds = h * 3600; return seconds > 0; }
+        return false;
+    }
+}
+
+public class Entry
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Task { get; set; } = "";
+    public DateTime Start { get; set; }
+    public double Seconds { get; set; }
+    public double Rate { get; set; }
+    public string Currency { get; set; } = "$";
+    public bool Manual { get; set; }
+    [JsonIgnore] public string Date => Start.ToString("yyyy-MM-dd");
+    [JsonIgnore] public string Time => Manual ? "manual" : Start.ToString("HH:mm");
+    [JsonIgnore] public string Dur => Fmt.Hm(Seconds);
+    [JsonIgnore] public string Money => Fmt.Money(Seconds / 3600 * Rate, Currency);
+}
+
+public class Todo
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Text { get; set; } = "";
+    public bool Done { get; set; }
+    public DateTime Created { get; set; } = DateTime.Now;
+    public string Link { get; set; } = "";
+    public List<string> Photos { get; set; } = new();
+    [JsonIgnore] public string Tracked { get; set; } = "";
+    [JsonIgnore] public string Extra => (string.IsNullOrWhiteSpace(Link) ? "" : "link ") + (Photos.Count > 0 ? $"fotos:{Photos.Count}" : "");
+}
+
+public class Store
+{
+    public double Rate { get; set; }
+    public string Currency { get; set; } = "$";
+    public double TimerFont { get; set; } = 40;
+    public double Zoom { get; set; } = 1;
+    public string Dock { get; set; } = "Top";
+    public double Left { get; set; } = double.NaN;
+    public double Top { get; set; } = double.NaN;
+    public bool Pinned { get; set; } = true;
+    public bool Expanded { get; set; }
+    public string State { get; set; } = "Stopped";
+    public string CurrentTask { get; set; } = "";
+    public DateTime? SessionStart { get; set; }
+    public double Acc { get; set; }
+    public DateTime? ResumedAt { get; set; }
+    public List<Entry> Entries { get; set; } = new();
+    public List<Todo> Todos { get; set; } = new();
+}
+
+public class Row
+{
+    public string Name { get; set; }
+    public string Hours { get; set; }
+    public string Money { get; set; }
+    public int Count { get; set; }
+    public string Link { get; set; } = "";
+    public string Photos { get; set; } = "";
+}

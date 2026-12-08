@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Instalador</RootNamespace>
+    <AssemblyName>Instalar-Control-de-Horas</AssemblyName>
+    <ApplicationIcon>..\app\app.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\app\publish\ControlDeHoras.exe" LogicalName="app.exe" />
+    <EmbeddedResource Include="..\app\app.ico" LogicalName="app.ico" />
+  </ItemGroup>
+</Project>
