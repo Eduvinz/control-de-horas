@@ -89,6 +89,7 @@ public class Store
     public bool InvoicePrices { get; set; } = true;
     public bool InvoicePhotos { get; set; } = true;
     public bool InvoiceNotes { get; set; } = true;
+    public List<ExtraItem> InvoiceExtras { get; set; } = new();
     public double TimerFont { get; set; } = 40;
     public double Zoom { get; set; } = 1;
     public string Dock { get; set; } = "Top";
@@ -103,6 +104,13 @@ public class Store
     public DateTime? ResumedAt { get; set; }
     public List<Entry> Entries { get; set; } = new();
     public List<Todo> Todos { get; set; } = new();
+}
+
+// A manual amount added to the invoice total (e.g. "Monthly support", 250).
+public class ExtraItem
+{
+    public string Description { get; set; } = "";
+    public double Amount { get; set; }
 }
 
 public class Row

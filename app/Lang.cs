@@ -111,6 +111,7 @@ public sealed class Lang : INotifyPropertyChanged
         ["Translating..."] = "Traduciendo...", ["Translated to {0}"] = "Traducido a {0}",
         ["Translation failed. Check your internet connection."] = "Falló la traducción. Revisa tu conexión a internet.",
         ["To translate, the text of this report (task names and notes) is sent to the Google Translate online service. Continue?"] = "Para traducir, el texto de este informe (nombres de tareas y notas) se envía al servicio en línea Google Translate. ¿Continuar?",
+        ["EXTRA AMOUNTS (added to the total)"] = "MONTOS EXTRA (se suman al total)", ["+ Add amount"] = "+ Agregar monto",
         ["INVOICE"] = "FACTURA", ["WORK REPORT"] = "INFORME DE TRABAJO", ["Description"] = "Descripción", ["Rate"] = "Tarifa", ["Amount"] = "Monto", ["Total"] = "Total",
         ["Days"] = "Días", ["Total hours"] = "Total de horas", ["Invoice no."] = "Factura n.º", ["Period"] = "Período", ["FROM"] = "DE", ["BILL TO"] = "FACTURAR A",
         ["Work done"] = "Trabajo realizado", ["Invoice / full report"] = "Factura / informe completo", ["Include prices (invoice)"] = "Incluir precios (factura)",

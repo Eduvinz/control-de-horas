@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
@@ -20,6 +22,8 @@ public class InvoiceWindow : Window
     readonly TextBlock transStatus = new() { Foreground = Dim, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 4, 0, 0) };
     Button transBtn, origBtn;
     bool confirmedSend;
+    readonly StackPanel extrasPanel = new();
+    List<ExtraItem> extras = new();
     readonly FlowDocumentScrollViewer viewer = new();
     readonly DispatcherTimer debounce = new() { Interval = TimeSpan.FromMilliseconds(600) };
 
@@ -37,6 +41,7 @@ public class InvoiceWindow : Window
     public InvoiceWindow(Store s, Action save, Func<InvoiceOptions, InvoiceData> build)
     {
         this.s = s; this.save = save; this.build = build;
+        extras = s.InvoiceExtras.Select(x => new ExtraItem { Description = x.Description, Amount = x.Amount }).ToList();
         Title = Lang.T("Invoice / full report"); Width = 1240; Height = 820; MinWidth = 900; MinHeight = 600;
         Background = new SolidColorBrush(Color.FromRgb(0x1B, 0x1B, 0x1F));
         Foreground = new SolidColorBrush(Color.FromRgb(0xF2, 0xF2, 0xF7));
@@ -62,6 +67,15 @@ public class InvoiceWindow : Window
         opts.Children.Add(prices); opts.Children.Add(photos); opts.Children.Add(notes);
         left.Children.Add(opts);
         left.Children.Add(Lbl(Lang.T("The period and the tasks come from the dates chosen in the Report tab.")));
+
+        // ----- extra amounts added to the total (e.g. monthly support) -----
+        left.Children.Add(Lbl(Lang.T("EXTRA AMOUNTS (added to the total)")));
+        left.Children.Add(extrasPanel);
+        var addAmt = Btn(Lang.T("+ Add amount")); addAmt.Margin = new Thickness(0, 0, 0, 10);
+        addAmt.Click += (a, b) => { extras.Add(new ExtraItem()); FillExtras(); Refresh(); };
+        left.Children.Add(addAmt);
+        FillExtras();
+
 
         // ----- translate the whole report into any language -----
         left.Children.Add(Lbl(Lang.T("TRANSLATE REPORT")));
@@ -100,14 +114,41 @@ public class InvoiceWindow : Window
     InvoiceOptions Opts() => new()
     {
         From = from.Text, To = to.Text, Number = number.Text.Trim(), Note = note.Text,
-        Prices = prices.IsChecked == true, Photos = photos.IsChecked == true, Notes = notes.IsChecked == true
+        Prices = prices.IsChecked == true, Photos = photos.IsChecked == true, Notes = notes.IsChecked == true,
+        Extras = extras.Where(x => !string.IsNullOrWhiteSpace(x.Description) || x.Amount != 0).ToList()
     };
 
     void Persist()
     {
         s.InvoiceFrom = from.Text; s.InvoiceTo = to.Text; s.InvoiceNote = note.Text;
+        s.InvoiceExtras = extras.Select(x => new ExtraItem { Description = x.Description, Amount = x.Amount }).ToList();
         s.InvoicePrices = prices.IsChecked == true; s.InvoicePhotos = photos.IsChecked == true; s.InvoiceNotes = notes.IsChecked == true;
         save();
+    }
+
+    void FillExtras()
+    {
+        extrasPanel.Children.Clear();
+        foreach (var x in extras.ToList())
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+            var del = Btn("\u2715"); del.Margin = new Thickness(6, 0, 0, 0); del.Padding = new Thickness(10, 6, 10, 6); DockPanel.SetDock(del, Dock.Right);
+            del.Click += (a, b) => { extras.Remove(x); FillExtras(); Refresh(); };
+            var amt = new TextBox { Text = x.Amount == 0 ? "" : x.Amount.ToString("0.##", Lang.Culture), Width = 95 };
+            Skin(amt); amt.Margin = new Thickness(6, 0, 0, 0); DockPanel.SetDock(amt, Dock.Right);
+            amt.ToolTip = Lang.T("Amount");
+            amt.TextChanged += (a, b) =>
+            {
+                if (amt.Text.Trim().Length == 0) x.Amount = 0;
+                else if (Fmt.Num(amt.Text, out double v) && v >= 0) x.Amount = v;
+                debounce.Stop(); debounce.Start();
+            };
+            var desc = new TextBox(); Skin(desc); desc.Margin = new Thickness(0);
+            desc.Text = x.Description; desc.ToolTip = Lang.T("Description");
+            desc.TextChanged += (a, b) => { x.Description = desc.Text; debounce.Stop(); debounce.Start(); };
+            row.Children.Add(del); row.Children.Add(amt); row.Children.Add(desc);
+            extrasPanel.Children.Add(row);
+        }
     }
 
     void Refresh()

@@ -18,6 +18,7 @@ public class InvoiceOptions
 {
     public string From = "", To = "", Number = "", Note = "";
     public bool Prices = true, Photos = true, Notes = true;
+    public List<ExtraItem> Extras = new();
 }
 
 public class WorkItem
@@ -56,6 +57,7 @@ public static class Invoice
         var l = new List<string>(Labels);
         foreach (var w in d.Work) { l.Add(w.Title); if (w.Notes.Length > 0) l.Add(w.Notes); }
         if (d.Opt.Note.Trim().Length > 0) l.Add(d.Opt.Note.Trim());
+        foreach (var x in d.Opt.Extras) l.Add(x.Description);
         return l.Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
     }
 
@@ -92,8 +94,16 @@ public static class Invoice
                 Photos = o.Photos ? (todo?.Photos.Where(File.Exists).ToList() ?? new List<string>()) : new List<string>()
             });
         }
+        var extraLines = new List<string[]>();
+        if (o.Prices)
+            foreach (var x in o.Extras.Where(x => !string.IsNullOrWhiteSpace(x.Description) || x.Amount != 0))
+            {
+                totMon += x.Amount;
+                extraLines.Add(new[] { Tr(x.Description.Trim()), "", "", Fmt.Money(x.Amount, cur) });
+            }
         if (o.Prices)
         {
+            d.Lines.AddRange(extraLines);
             d.LineHeader = new[] { Tr("Description"), Tr("Hours"), Tr("Rate"), Tr("Amount") };
             d.LineWeights = new[] { 5.0, 1.2, 1.6, 1.8 };
             d.TotalLabel = Tr("Total"); d.TotalText = Fmt.Money(totMon, cur);
