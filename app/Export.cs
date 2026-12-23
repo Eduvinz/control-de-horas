@@ -19,7 +19,17 @@ public class ReportData
 public static class Export
 {
     // ---------------- Word (.docx) ----------------
-    static string X(string s) => SecurityElement.Escape(s ?? "") ?? "";
+    // control characters (pasted from other programs) would make Word reject the file
+    internal static string X(string s) => SecurityElement.Escape(new string((s ?? "").Where((c, i) => XmlOk(s, i)).ToArray())) ?? "";
+    static bool XmlOk(string s, int i) => System.Xml.XmlConvert.IsXmlChar(s[i])
+        || (i + 1 < s.Length && char.IsSurrogatePair(s[i], s[i + 1])) || (i > 0 && char.IsSurrogatePair(s[i - 1], s[i]));
+
+    // euro sign, curly quotes, dashes... exist in the PDF font under other codes
+    internal static char WinAnsi(char c) => c switch
+    {
+        '€' => '\u0080', '…' => '\u0085', '‘' => '\u0091', '’' => '\u0092', '“' => '\u0093',
+        '”' => '\u0094', '•' => '\u0095', '–' => '\u0096', '—' => '\u0097', _ => c
+    };
 
     static string Para(string text, int sizeHalfPts, bool bold, string color = "000000", int after = 80) =>
         $"<w:p><w:pPr><w:spacing w:after=\"{after}\"/></w:pPr><w:r><w:rPr>{(bold ? "<w:b/>" : "")}<w:color w:val=\"{color}\"/><w:sz w:val=\"{sizeHalfPts}\"/></w:rPr><w:t xml:space=\"preserve\">{X(text)}</w:t></w:r></w:p>";
@@ -91,8 +101,8 @@ public static class Export
             var sb = new StringBuilder();
             foreach (var ch in s ?? "")
             {
-                char c = ch == '\t' ? ' ' : ch;
-                if (c > 255) c = c == '✓' ? '+' : c == '–' || c == '—' || c == '→' ? '-' : '?';
+                char c = ch == '\t' ? ' ' : WinAnsi(ch);
+                if (c > 255) c = c == '✓' ? '+' : c == '→' ? '-' : '?';
                 if (c < 32) c = ' ';
                 if (c == '\\' || c == '(' || c == ')') sb.Append('\\');
                 sb.Append(c);

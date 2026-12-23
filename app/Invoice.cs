@@ -57,7 +57,7 @@ public static class Invoice
         var l = new List<string>(Labels);
         foreach (var w in d.Work) { l.Add(w.Title); if (w.Notes.Length > 0) l.Add(w.Notes); }
         if (d.Opt.Note.Trim().Length > 0) l.Add(d.Opt.Note.Trim());
-        foreach (var x in d.Opt.Extras) l.Add(x.Description);
+        foreach (var x in d.Opt.Extras) l.Add(x.Description.Trim());
         return l.Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
     }
 
@@ -158,7 +158,7 @@ public static class Invoice
             foreach (var r in w.Sessions) foreach (var c in r) all.Append(c);
         }
         foreach (var l in Labels) all.Append(Tr(l));
-        return all.ToString().Any(ch => ch > 255 && ch != '→' && ch != '–' && ch != '—' && ch != '✓');
+        return all.ToString().Any(ch => Export.WinAnsi(ch) > 255 && ch != '→' && ch != '✓');
     }
 
     static void PdfRaster(string path, InvoiceData d)
@@ -243,7 +243,7 @@ public static class Invoice
     }
 
     // ---------------- Word (.docx) ----------------
-    static string X(string s) => SecurityElement.Escape(s ?? "") ?? "";
+    static string X(string s) => Export.X(s);
 
     static string Para(string text, int halfPts, bool bold, string color = "000000", int after = 80) =>
         $"<w:p><w:pPr><w:spacing w:after=\"{after}\"/></w:pPr><w:r><w:rPr>{(bold ? "<w:b/>" : "")}<w:color w:val=\"{color}\"/><w:sz w:val=\"{halfPts}\"/></w:rPr><w:t xml:space=\"preserve\">{X(text)}</w:t></w:r></w:p>";

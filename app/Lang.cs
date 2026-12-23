@@ -186,6 +186,13 @@ public sealed class Lang : INotifyPropertyChanged
         ["Remove this photo from the task?"] = "¿Quitar esta foto de la tarea?",
         ["Remove"] = "Quitar",
         ["No photos yet."] = "Sin fotos todavía.",
+        ["Cut"] = "Cortar", ["Copy"] = "Copiar", ["Paste"] = "Pegar", ["Select all"] = "Seleccionar todo",
+        ["PENDING TASKS"] = "TAREAS PENDIENTES", ["ALREADY IN THE LOG"] = "YA REGISTRADAS",
+        ["Your data file could not be read, so the app will close without touching it:\n{0}"] = "No se pudo leer tu archivo de datos, así que la app se cerrará sin tocarlo:\n{0}",
+        ["Your data file could not be read. A copy was kept here:\n{0}"] = "No se pudo leer tu archivo de datos. Se guardó una copia aquí:\n{0}",
+        ["Your data could not be saved:\n{0}"] = "No se pudieron guardar tus datos:\n{0}",
+        ["Could not add the photo:\n{0}"] = "No se pudo agregar la foto:\n{0}",
+        ["Something went wrong:\n{0}"] = "Algo falló:\n{0}",
     };
 }
 

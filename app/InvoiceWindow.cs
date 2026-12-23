@@ -50,7 +50,8 @@ public class InvoiceWindow : Window
 
         var root = new DockPanel();
         var left = new StackPanel { Width = 330, Margin = new Thickness(16) };
-        DockPanel.SetDock(left, Dock.Left);
+        var leftScroll = new ScrollViewer { Content = left, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        DockPanel.SetDock(leftScroll, Dock.Left);
 
         from = Multi(s.InvoiceFrom, 3); to = Multi(s.InvoiceTo, 3);
         number = new TextBox { Text = "INV-" + DateTime.Today.ToString("yyyyMMdd") }; Skin(number);
@@ -101,7 +102,7 @@ public class InvoiceWindow : Window
 
         viewer.Margin = new Thickness(0, 12, 16, 12); viewer.Zoom = 85; viewer.IsToolBarVisible = false;
         viewer.Background = new SolidColorBrush(Color.FromRgb(0x3A, 0x3A, 0x42));
-        root.Children.Add(left); root.Children.Add(viewer);
+        root.Children.Add(leftScroll); root.Children.Add(viewer);
         Content = root;
 
         debounce.Tick += (a, b) => { debounce.Stop(); Refresh(); };

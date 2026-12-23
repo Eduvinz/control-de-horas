@@ -16,15 +16,18 @@ public static class Fmt
     {
         s = (s ?? "").Trim();
         if (Regex.IsMatch(s, @"^\d{1,3}(\.\d{3})+$")) s = s.Replace(".", "");
-        return double.TryParse(s, NumberStyles.Float, CultureInfo.CurrentCulture, out v)
+        bool ok = double.TryParse(s, NumberStyles.Float, CultureInfo.CurrentCulture, out v)
             || double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v);
+        // "Infinity", "NaN" or 1e300 would make the data impossible to save
+        if (!ok || !double.IsFinite(v) || Math.Abs(v) > 1e9) { v = 0; return false; }
+        return true;
     }
     public static bool Duration(string s, out double seconds)
     {
         s = (s ?? "").Trim().ToLowerInvariant(); seconds = 0;
-        var m = Regex.Match(s, @"^(\d+):(\d{1,2})$");
+        var m = Regex.Match(s, @"^(\d{1,5}):([0-5]?\d)$");
         if (m.Success) { seconds = int.Parse(m.Groups[1].Value) * 3600 + int.Parse(m.Groups[2].Value) * 60; return seconds > 0; }
-        var hm = Regex.Match(s, @"^(\d+)\s*h\s*(\d{1,2})\s*m?$");
+        var hm = Regex.Match(s, @"^(\d{1,5})\s*h\s*([0-5]?\d)\s*m?$");
         if (hm.Success) { seconds = int.Parse(hm.Groups[1].Value) * 3600 + int.Parse(hm.Groups[2].Value) * 60; return seconds > 0; }
         if (s.EndsWith("m") && Num(s.TrimEnd('m'), out double mi)) { seconds = mi * 60; return seconds > 0; }
         if (Num(s.TrimEnd('h'), out double h)) { seconds = h * 3600; return seconds > 0; }
@@ -51,6 +54,7 @@ public class Entry
         get => Manual ? Lang.T("manual") : Start.ToString("HH:mm");
         set
         {
+            if ((value ?? "").Trim() == Time) return;
             var m = Regex.Match((value ?? "").Trim(), @"^(\d{1,2})[:.h](\d{2})$");
             if (m.Success && int.Parse(m.Groups[1].Value) < 24 && int.Parse(m.Groups[2].Value) < 60)
             { Start = Start.Date.AddHours(int.Parse(m.Groups[1].Value)).AddMinutes(int.Parse(m.Groups[2].Value)); Manual = false; }
@@ -59,7 +63,8 @@ public class Entry
     [JsonIgnore] public string Dur
     {
         get => Fmt.Hm(Seconds);
-        set { if (Fmt.Duration(value, out double sec)) Seconds = sec; }
+        // an untouched cell must not round the stored seconds to whole minutes
+        set { if ((value ?? "").Trim() != Fmt.Hm(Seconds) && Fmt.Duration(value, out double sec)) Seconds = sec; }
     }
     [JsonIgnore] public string Money => Fmt.Money(Seconds / 3600 * Rate, Currency);
 }

@@ -12,6 +12,11 @@ public partial class App : Application
         mutex = new Mutex(true, "ControlDeHoras_SingleInstance" + suffix, out bool isNew);
         var showEv = new EventWaitHandle(false, EventResetMode.AutoReset, "ControlDeHoras_Show" + suffix);
         if (!isNew) { showEv.Set(); Shutdown(); return; }   // the app is already running: bring it to the front
+        DispatcherUnhandledException += (s, a) =>
+        {
+            a.Handled = true;
+            MessageBox.Show(Lang.T("Something went wrong:\n{0}", a.Exception.Message));
+        };
         var win = new MainWindow();
         win.Show();
         new Thread(() =>

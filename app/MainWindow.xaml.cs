@@ -21,10 +21,25 @@ public partial class MainWindow : Window
     Store S;
     readonly string dir, file, photoDir;
     readonly DispatcherTimer tick = new() { Interval = TimeSpan.FromMilliseconds(250) };
-    bool ready;
+    bool ready, saveWarned, reportStarted;
+    readonly Dictionary<Guid, DetailWindow> details = new();
+    InvoiceWindow invoiceWindow;
     string lastState;
     List<Entry> lastRep = new();
     DateTime? repFrom, repTo;
+
+    // dark cut / copy / paste menu for every text box (the built-in one is white)
+    static MainWindow()
+    {
+        EventManager.RegisterClassHandler(typeof(TextBox), PreviewMouseRightButtonDownEvent, new MouseButtonEventHandler((s, e) =>
+        {
+            var box = (TextBox)s;
+            var menu = new ContextMenu { MinWidth = 140 };
+            foreach (var (name, command) in new[] { ("Cut", ApplicationCommands.Cut), ("Copy", ApplicationCommands.Copy), ("Paste", ApplicationCommands.Paste), ("Select all", ApplicationCommands.SelectAll) })
+                menu.Items.Add(new MenuItem { Header = Lang.T(name), Command = command, CommandTarget = box });
+            box.ContextMenu = menu;
+        }));
+    }
 
     public MainWindow()
     {
@@ -54,14 +69,32 @@ public partial class MainWindow : Window
         tick.Start();
         InitTray();
         ApplyLang();
-        Closing += (s, e) => { S.CurrentTask = TaskBox.Text; Save(); };
+        Closing += (s, e) =>
+        {
+            foreach (var w in Application.Current.Windows.OfType<Window>().Where(w => w != this).ToList()) w.Close();
+            S.CurrentTask = TaskBox.Text; Save();
+        };
+        TaskBox.LostFocus += (s, e) => { S.CurrentTask = TaskBox.Text; Save(); };
     }
 
     // ---------- persistence ----------
+    // the window position is "NaN" until the bar is dragged; without this option nothing could be saved
+    static readonly JsonSerializerOptions Json = new() { WriteIndented = true, NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals };
     Store LoadStore()
     {
-        try { if (File.Exists(file)) return JsonSerializer.Deserialize<Store>(File.ReadAllText(file)) ?? new Store(); }
-        catch { try { File.Copy(file, file + ".corrupto-" + DateTime.Now.ToString("yyyyMMdd-HHmmss")); } catch { } }
+        try { if (File.Exists(file)) return JsonSerializer.Deserialize<Store>(File.ReadAllText(file), Json) ?? new Store(); }
+        catch (Exception ex)
+        {
+            var copy = file + ".corrupto-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            try { File.Copy(file, copy); }
+            catch
+            {
+                // without a copy, continuing would overwrite the only data file
+                MessageBox.Show(Lang.T("Your data file could not be read, so the app will close without touching it:\n{0}", ex.Message));
+                Environment.Exit(1);
+            }
+            MessageBox.Show(Lang.T("Your data file could not be read. A copy was kept here:\n{0}", copy));
+        }
         return new Store();
     }
 
@@ -71,10 +104,16 @@ public partial class MainWindow : Window
         {
             Directory.CreateDirectory(dir);
             var tmp = file + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(S, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(tmp, JsonSerializer.Serialize(S, Json));
             File.Move(tmp, file, true);
+            saveWarned = false;
         }
-        catch { }
+        catch (Exception ex)
+        {
+            if (saveWarned) return;
+            saveWarned = true;
+            MessageBox.Show(Lang.T("Your data could not be saved:\n{0}", ex.Message));
+        }
     }
 
     // ---------- position and window ----------
@@ -99,6 +138,10 @@ public partial class MainWindow : Window
         }
         else
         {
+            // on the main screen respect the taskbar; on another screen only keep it inside the desktop
+            double cx = Left + ActualWidth / 2, cy = Top + ActualHeight / 2;
+            if (cx < 0 || cy < 0 || cx > SystemParameters.PrimaryScreenWidth || cy > SystemParameters.PrimaryScreenHeight)
+                wa = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
             if (Left + ActualWidth > wa.Right) Left = wa.Right - ActualWidth;
             if (Top + ActualHeight > wa.Bottom) Top = wa.Bottom - ActualHeight;
             if (Left < wa.Left) Left = wa.Left;
@@ -200,6 +243,10 @@ public partial class MainWindow : Window
         menu.Items.Add(Lang.T("Stop and save"), null, (s, e) => Stop_Click(this, new RoutedEventArgs()));
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
         menu.Items.Add(Lang.T("Exit"), null, (s, e) => Close());
+        menu.Renderer = new System.Windows.Forms.ToolStripProfessionalRenderer(new DarkMenu());
+        menu.ShowImageMargin = false;
+        foreach (System.Windows.Forms.ToolStripItem item in menu.Items) item.ForeColor = System.Drawing.Color.FromArgb(0xF2, 0xF2, 0xF7);
+        tray.ContextMenuStrip?.Dispose();
         tray.ContextMenuStrip = menu;
     }
 
@@ -346,19 +393,34 @@ public partial class MainWindow : Window
 
     void ShowTaskMenu(FrameworkElement target, Action<string> pick)
     {
-        var names = S.Todos.Where(t => !t.Done).Select(t => t.Text)
-            .Concat(S.Entries.OrderByDescending(x => x.Start).Select(x => x.Task))
-            .Where(n => !string.IsNullOrWhiteSpace(n)).Distinct(StringComparer.OrdinalIgnoreCase).Take(15).ToList();
-        var menu = new ContextMenu();
-        if (names.Count == 0) menu.Items.Add(new MenuItem { Header = Lang.T("(no tasks yet)"), IsEnabled = false });
-        foreach (var n in names)
+        var same = StringComparer.OrdinalIgnoreCase;
+        var time = S.Entries.GroupBy(x => x.Task.Trim(), same).ToDictionary(g => g.Key, g => g.Sum(x => x.Seconds), same);
+        // every task that is not ticked as done: the ones without hours first, newest first
+        var pending = S.Todos.Where(t => !t.Done && !string.IsNullOrWhiteSpace(t.Text))
+            .OrderBy(t => time.ContainsKey(t.Text.Trim())).ThenByDescending(t => t.Created)
+            .Select(t => t.Text.Trim()).Distinct(same).ToList();
+        var skip = new[] { "(no task)", "(sin tarea)" };
+        var history = S.Entries.OrderByDescending(x => x.Start).Select(x => x.Task.Trim())
+            .Where(n => n.Length > 0 && !skip.Contains(n) && !pending.Contains(n, same)).Distinct(same).ToList();
+
+        var menu = new ContextMenu { PlacementTarget = target, Placement = PlacementMode.Bottom, MaxWidth = 620, MinWidth = 320 };
+        void Section(string title, List<string> names)
         {
-            var name = n; double used = S.Entries.Where(x => string.Equals(x.Task, name, StringComparison.OrdinalIgnoreCase)).Sum(x => x.Seconds);
-            var mi = new MenuItem { Header = used > 0 ? "✓ " + name + "   · " + Fmt.Hm(used) : name };
-            mi.Click += (a, b) => pick(name);
-            menu.Items.Add(mi);
+            if (names.Count == 0) return;
+            menu.Items.Add(new MenuItem { Header = new TextBlock { Text = Lang.T(title), FontSize = 10, FontWeight = FontWeights.Bold }, IsEnabled = false });
+            foreach (var name in names)
+            {
+                var label = time.TryGetValue(name, out var used) && used > 0 ? "✓ " + name + "   · " + Fmt.Hm(used) : name;
+                // a TextBlock header keeps "_" in task names (a plain string would treat it as a shortcut key)
+                var mi = new MenuItem { Header = new TextBlock { Text = label, TextTrimming = TextTrimming.CharacterEllipsis }, ToolTip = name };
+                mi.Click += (a, b) => pick(name);
+                menu.Items.Add(mi);
+            }
         }
-        menu.PlacementTarget = target; menu.IsOpen = true;
+        Section("PENDING TASKS", pending);
+        Section("ALREADY IN THE LOG", history);
+        if (menu.Items.Count == 0) menu.Items.Add(new MenuItem { Header = Lang.T("(no tasks yet)"), IsEnabled = false });
+        menu.IsOpen = true;
     }
 
     // ---------- tabs ----------
@@ -371,7 +433,7 @@ public partial class MainWindow : Window
         ViewRep.Visibility = t == "Rep" ? Visibility.Visible : Visibility.Collapsed;
         var on = new SolidColorBrush(Color.FromRgb(0x2F, 0x4F, 0x9E)); Brush off = Brushes.Transparent;
         TabLog.Background = t == "Log" ? on : off; TabTodo.Background = t == "Todo" ? on : off; TabRep.Background = t == "Rep" ? on : off;
-        if (t == "Rep" && string.IsNullOrEmpty(FromBox.Text) && string.IsNullOrEmpty(ToBox.Text)) { SetPreset("Week"); }
+        if (t == "Rep" && !reportStarted) { reportStarted = true; SetPreset("Week"); }
         RefreshAll();
     }
 
@@ -429,14 +491,17 @@ public partial class MainWindow : Window
     {
         var t = TodoOf(s);
         if (MessageBox.Show(Lang.T("Delete the task \"{0}\" (and its photos)?", t.Text), Lang.T("Delete task"), MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        if (details.TryGetValue(t.Id, out var open)) open.Close();
         foreach (var p in t.Photos) { try { File.Delete(p); } catch { } }
         S.Todos.Remove(t); Save(); RefreshTodos();
     }
     void TodoDetail_Click(object s, RoutedEventArgs e)
     {
         var t = TodoOf(s);
+        if (details.TryGetValue(t.Id, out var existing)) { existing.WindowState = WindowState.Normal; existing.Activate(); return; }
         var w = new DetailWindow(t, photoDir, Save) { Topmost = S.Pinned };   // no Owner: it is not hidden or minimized with the bar
-        w.Closed += (a, b) => RefreshTodos();
+        details[t.Id] = w;
+        w.Closed += (a, b) => { details.Remove(t.Id); RefreshTodos(); };
         w.Show();
     }
 
@@ -463,9 +528,14 @@ public partial class MainWindow : Window
         return false;
     }
 
-    void GenReport()
+    bool GenReport()
     {
-        if (!ParseDay(FromBox.Text, out repFrom) || !ParseDay(ToBox.Text, out repTo)) { RepSummary.Text = Lang.T("Invalid date. Use YYYY-MM-DD."); return; }
+        if (!ParseDay(FromBox.Text, out repFrom) || !ParseDay(ToBox.Text, out repTo))
+        {
+            RepSummary.Text = Lang.T("Invalid date. Use YYYY-MM-DD.");
+            lastRep = new(); RepTasks.ItemsSource = null; RepDays.ItemsSource = null;
+            return false;
+        }
         lastRep = S.Entries.Where(x => (repFrom == null || x.Start.Date >= repFrom) && (repTo == null || x.Start.Date <= repTo)).ToList();
         string cur = string.IsNullOrWhiteSpace(S.Currency) ? "$" : S.Currency;
 
@@ -493,6 +563,7 @@ public partial class MainWindow : Window
         int days = byDay.Count;
         RepSummary.Text = Lang.T("Total {0}  ·  Earned {1}  ·  {2} tasks  ·  {3} days", Fmt.Hm(secAll), Fmt.Money(mon, cur), byTask.Count, days) +
             (days > 0 ? Lang.T("  ·  average {0} per day", Fmt.Hm(secAll / days)) : "");
+        return true;
     }
 
     static string Flat(string s) => (s ?? "").Replace("\r", "").Replace("\n", " / ");
@@ -501,7 +572,6 @@ public partial class MainWindow : Window
 
     ReportData BuildReportData()
     {
-        GenReport();
         string cur = string.IsNullOrWhiteSpace(S.Currency) ? "$" : S.Currency;
         var rd = new ReportData
         {
@@ -532,6 +602,7 @@ public partial class MainWindow : Window
 
     void ExportFile(string filterKey, string ext, Action<string, ReportData> write)
     {
+        if (!GenReport()) { MessageBox.Show(RepSummary.Text); return; }
         var rd = BuildReportData();
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
@@ -549,12 +620,14 @@ public partial class MainWindow : Window
 
     void Invoice_Click(object s, RoutedEventArgs e)
     {
-        GenReport();
+        if (!GenReport()) { MessageBox.Show(RepSummary.Text); return; }
         if (lastRep.Count == 0) { MessageBox.Show(Lang.T("There are no hours in the selected range.")); return; }
         string cur = string.IsNullOrWhiteSpace(S.Currency) ? "$" : S.Currency;
         string period = (repFrom?.ToString("yyyy-MM-dd") ?? Lang.T("start")) + " → " + (repTo?.ToString("yyyy-MM-dd") ?? Lang.T("today"));
         var snapshot = lastRep.ToList();
-        new InvoiceWindow(S, Save, o => Invoice.Build(snapshot, S.Todos, cur, period, o)).Show();
+        invoiceWindow?.Close();
+        invoiceWindow = new InvoiceWindow(S, Save, o => Invoice.Build(snapshot, S.Todos, cur, period, o));
+        invoiceWindow.Show();
     }
 
     void Word_Click(object s, RoutedEventArgs e) => ExportFile("Word (document)|*.docx", "docx", Export.Docx);
@@ -562,7 +635,7 @@ public partial class MainWindow : Window
 
     void Csv_Click(object s, RoutedEventArgs e)
     {
-        GenReport();
+        if (!GenReport()) { MessageBox.Show(RepSummary.Text); return; }
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
             Filter = "CSV (Excel)|*.csv",
@@ -577,7 +650,23 @@ public partial class MainWindow : Window
             sb.AppendLine($"{x.Date};{Csv(x.Task)};{x.Time};{Fmt.Hm(x.Seconds)};{(x.Seconds / 3600):0.00};{(x.Seconds / 3600 * x.Rate):0.00};{Csv(x.Currency)};{Csv(string.Join(" | ", todo?.Links ?? new List<string>()))};{Csv(Flat(todo?.Notes))}");
         }
         sb.AppendLine($"TOTAL;;;{Fmt.Hm(lastRep.Sum(x => x.Seconds))};{(lastRep.Sum(x => x.Seconds) / 3600):0.00};{lastRep.Sum(x => x.Seconds / 3600 * x.Rate):0.00};;;");
-        File.WriteAllText(dlg.FileName, sb.ToString(), new UTF8Encoding(true));
-        MessageBox.Show(Lang.T("Report saved:\n{0}", dlg.FileName));
+        try
+        {
+            File.WriteAllText(dlg.FileName, sb.ToString(), new UTF8Encoding(true));
+            MessageBox.Show(Lang.T("Report saved:\n{0}", dlg.FileName));
+        }
+        catch (Exception ex) { MessageBox.Show(Lang.T("Could not save the file:\n{0}", ex.Message)); }   // e.g. open in Excel
     }
+}
+
+// colors of the tray icon menu
+sealed class DarkMenu : System.Windows.Forms.ProfessionalColorTable
+{
+    static System.Drawing.Color C(int r, int g, int b) => System.Drawing.Color.FromArgb(r, g, b);
+    public override System.Drawing.Color ToolStripDropDownBackground => C(0x24, 0x24, 0x2C);
+    public override System.Drawing.Color MenuBorder => C(0x45, 0x45, 0x52);
+    public override System.Drawing.Color MenuItemBorder => C(0x2F, 0x4F, 0x9E);
+    public override System.Drawing.Color MenuItemSelected => C(0x2F, 0x4F, 0x9E);
+    public override System.Drawing.Color SeparatorDark => C(0x45, 0x45, 0x52);
+    public override System.Drawing.Color SeparatorLight => C(0x24, 0x24, 0x2C);
 }

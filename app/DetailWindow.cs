@@ -82,7 +82,8 @@ public class DetailWindow : Window
         notesBox.AcceptsReturn = true; notesBox.AcceptsTab = true; notesBox.TextWrapping = TextWrapping.Wrap;
         notesBox.VerticalContentAlignment = VerticalAlignment.Top; notesBox.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
         notesBox.Padding = new Thickness(10); notesBox.MinHeight = 100;
-        notesBox.LostFocus += (s, e) => { todo.Notes = notesBox.Text; save(); };
+        notesBox.TextChanged += (s, e) => todo.Notes = notesBox.Text;   // reports see what is typed right away
+        notesBox.LostFocus += (s, e) => save();
         root.Children.Add(notesBox);
 
         Content = root;
@@ -90,7 +91,7 @@ public class DetailWindow : Window
         // paste an image with Ctrl+V and drag files in
         PreviewKeyDown += (s, e) =>
         {
-            if (e.Key == Key.V && Keyboard.Modifiers == ModifierKeys.Control && Clipboard.ContainsImage()) { PasteImage(); e.Handled = true; }
+            if (e.Key == Key.V && Keyboard.Modifiers == ModifierKeys.Control && Clipboard.ContainsImage() && !Clipboard.ContainsText()) { PasteImage(); e.Handled = true; }
         };
         DragOver += (s, e) => { e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; };
         Drop += (s, e) =>
@@ -170,7 +171,8 @@ public class DetailWindow : Window
         foreach (var f in files)
         {
             var dest = Path.Combine(photoDir, Guid.NewGuid().ToString("N") + Path.GetExtension(f));
-            File.Copy(f, dest); todo.Photos.Add(dest);
+            try { File.Copy(f, dest); todo.Photos.Add(dest); }
+            catch (Exception ex) { MessageBox.Show(Lang.T("Could not add the photo:\n{0}", ex.Message)); }
         }
         save(); Fill();
     }
@@ -191,7 +193,8 @@ public class DetailWindow : Window
         {
             if (!File.Exists(p)) continue;
             var bi = new BitmapImage();
-            bi.BeginInit(); bi.UriSource = new Uri(p); bi.DecodePixelWidth = 200; bi.CacheOption = BitmapCacheOption.OnLoad; bi.EndInit();
+            try { bi.BeginInit(); bi.UriSource = new Uri(p); bi.DecodePixelWidth = 200; bi.CacheOption = BitmapCacheOption.OnLoad; bi.EndInit(); }
+            catch { continue; }   // a damaged picture must not break the window
             var img = new Image { Source = bi, Width = 150, Height = 110, Stretch = Stretch.UniformToFill, Cursor = Cursors.Hand, ToolTip = Lang.T("Click: open. Right-click: remove") };
             var path = p;
             img.MouseLeftButtonUp += (s, e) => Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
